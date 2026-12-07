@@ -168,8 +168,7 @@ const ENTRIES = [
     author: "Alexis Guzman",
     category: "fiction",
     alt: "An orange sunset with the sun covered by a mountain range in the background. Waves rest in the foreground.",
-    credit: { by: "Alexis Guzman", source: "Camera Roll", year: "2025",
-      url: "" },
+    credit: { by: "Alexis Guzman", source: "Camera Roll", year: "2025"},
     image: "images/sunset-by-the-sea.jpg",
     translations: { es: "Alexis Guzman" }
   }
@@ -246,11 +245,22 @@ async function showEntry(){
   const e = ENTRIES[i];
   const token = ++renderId;
   $('pic').src = e.image; $('pic').alt = e.alt || e.title;
-  const c = e.credit, cap = $('cap');
-  cap.textContent = 'Photo: ' + c.by + ' · ';
-  const l = document.createElement('a');
-  l.href = c.url; l.target = '_blank'; l.rel = 'noopener noreferrer'; l.textContent = c.source;
-  cap.appendChild(l); cap.appendChild(document.createTextNode(' (' + c.year + ')'));
+    const c = e.credit, cap = $('cap');
+  cap.textContent = '';
+  if (c){
+    cap.appendChild(document.createTextNode('Photo: ' + c.by));
+    if (c.source){
+      cap.appendChild(document.createTextNode(' · '));
+      if (c.url){
+        const l = document.createElement('a');
+        l.href = c.url; l.target = '_blank'; l.rel = 'noopener noreferrer'; l.textContent = c.source;
+        cap.appendChild(l);
+      } else {
+        cap.appendChild(document.createTextNode(c.source));
+      }
+    }
+    if (c.year) cap.appendChild(document.createTextNode(' (' + c.year + ')'));
+  }
   $('title').textContent = e.title; mark($('title'), null);
   $('author').textContent = 'by ' + e.author;
   $('num').textContent = 'No. ' + (i + 1) + ' · ' + (e.category === 'nonfiction' ? 'Nonfiction' : 'Fiction');
