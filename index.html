@@ -39,7 +39,7 @@ button:hover:not(:disabled){background:var(--accent);color:var(--bg)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:28px;margin-top:8px}
 .card{background:var(--card);border:1px solid var(--line);padding:10px 10px 16px;cursor:pointer;text-align:left;color:inherit;font:inherit;border-radius:1px;display:block;width:100%;box-shadow:0 8px 18px rgba(0,0,0,.22);transform:rotate(-1.2deg);transition:transform .2s}
 .card:nth-child(even){transform:rotate(1deg)}
-.card:hover{transform:rotate(0) scale(1.03)}
+button.card:hover:not(:disabled){transform:rotate(0) scale(1.03);background:var(--card);color:inherit}
 .card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .card b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:1.05rem;line-height:1.3;margin-top:10px}
 .card small{display:block;margin-top:10px;color:var(--muted);font-family:'Special Elite','Courier New',monospace;font-size:.72rem;letter-spacing:1px;text-transform:uppercase}
