@@ -221,11 +221,21 @@ const ENTRIES = [
     credit: { by: "grizzbroady98", source: "Instagram", url: "https://www.instagram.com/p/De0J8xUGTbU/?img_index=2" },
     image: "images/horse.jpg",
     translations: { es: "Alexis Guzman" }
+  },
+  {
+    file: "can-you-see-the-light",
+    title: "Can You See The Light?",
+    author: "Pricila Guzman",
+    category: "fiction",
+    alt: "A figure stands in a blurry vision with blue lights scattered throughout.",
+    credit: { by: "Pricila Guzman", source: "Camera Roll", year: "2025"},
+    image: "images/blur.jpg",
+    translations: { }
   }
 ];
 
 const $ = id => document.getElementById(id);
-const wordCount = t => t.trim().split(/\s+/).filter(Boolean).length;
+const wordCount = t => t.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
 let i = 0, renderId = 0;
 
 /* ---- loading text files (cached) ---- */
