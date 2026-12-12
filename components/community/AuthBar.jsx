@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import SignInModal from "./SignInModal";
+import SiteLink from "@/components/SiteLink";
 
 export default function AuthBar() {
   const { user, authReady, signOut } = useAuth();
@@ -46,12 +47,18 @@ export default function AuthBar() {
         translate="no"
       >
         {user ? (
-          <button
-            disabled={busy}
-            onClick={handleSignOut}
-          >
-            Sign out
-          </button>
+          <>
+            <SiteLink href="/profile">
+              My profile
+            </SiteLink>
+
+            <button
+              disabled={busy}
+              onClick={handleSignOut}
+            >
+              Sign out
+            </button>
+          </>
         ) : (
           <button onClick={() => setShowModal(true)}>
             Sign in

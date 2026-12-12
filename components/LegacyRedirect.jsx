@@ -21,6 +21,11 @@ export default function LegacyRedirect() {
         return;
       }
 
+      if (hash === "#profile") {
+        router.replace("/profile");
+        return;
+      }
+
       const match = /^#entry-(\d+)$/.exec(hash);
 
       if (match) {
