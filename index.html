@@ -309,6 +309,7 @@ async function buildGallery(){
       const e = ENTRIES[idx], tr = trs[idx];
       const c = document.createElement('button');
       c.className = 'card';
+      c.dataset.idx = idx;
       c.innerHTML = '<img alt=""><small></small><b></b><em></em>';
       c.querySelector('img').src = e.image;
       c.querySelector('small').textContent = 'No. ' + (idx + 1) + ' · ' + wordCount(texts[storyPath(e)] || '').toLocaleString() + ' words';
@@ -416,5 +417,7 @@ function googleTranslateElementInit(){
   document.body.appendChild(t);
 })();
 </script>
+<script src="vendor/supabase.js"></script>
+<script src="community.js"></script>
 </body>
 </html>

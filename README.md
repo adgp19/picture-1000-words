@@ -3,7 +3,7 @@
 A small website where each entry pairs one picture with a story of exactly
  1,000 words. Stories are sorted into Fiction and Nonfiction.
 
-**Live site:** https://adgp19.github.io/picture-1000-words
+**Live site:** https://pictureonethousandwords.com
 
 ## How it works
 
@@ -34,4 +34,4 @@ The page counts the words in each story automatically.
 
 ## Contact
 
-adgp1904@gmail.com
+support@pictureonethousandwords.com
