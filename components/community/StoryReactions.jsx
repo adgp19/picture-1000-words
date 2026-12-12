@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import SignInModal from "./SignInModal";
+import StoryComments from "./StoryComments";
 
 export default function StoryReactions({ slug }) {
   const { supabase, user, authReady } = useAuth();
@@ -212,7 +213,7 @@ function ReactionContent({ slug, user, supabase }) {
       {loading ? (
         <p>Loading reactions...</p>
       ) : (
-        <div id="rx-actions">
+        <div id="rx-actions" className="rx-actions">
           <button
             type="button"
             className={`react${liked ? " on" : ""}`}
@@ -280,6 +281,7 @@ function ReactionContent({ slug, user, supabase }) {
           onClose={() => setSignInMessage("")}
         />
       )}
+      <StoryComments slug={slug} />
     </section>
   );
 }
