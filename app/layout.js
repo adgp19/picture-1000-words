@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { LanguageProvider } from "@/contexts/LanguageContext";
+
 import "./globals.css";
 
 export const metadata = {
@@ -13,13 +15,15 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <Suspense fallback={null}>
-          <Header />
-        </Suspense>
+        <LanguageProvider>
+          <Suspense fallback={null}>
+            <Header />
+          </Suspense>
 
-        <main>{children}</main>
+          <main>{children}</main>
 
-        <Footer />
+          <Footer />
+        </LanguageProvider>
       </body>
     </html>
   );

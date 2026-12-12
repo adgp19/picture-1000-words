@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { imagePath, getStoryNumber } from "@/lib/stories";
+import { useStoryTranslation } from "@/contexts/useStoryTranslation";
 
 export default function StoryCard({ entry, words }) {
   const router = useRouter();

@@ -2,8 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  LANGUAGES,
+  useLanguage,
+} from "@/contexts/LanguageContext";
 
 export default function Header() {
+  const { language, changeLanguage } = useLanguage();
   const pathname = usePathname();
 
   const isHome = pathname === "/";
@@ -37,25 +42,20 @@ export default function Header() {
 
         <div className="lang">
           🌐 Read in{" "}
+
           <select
             id="lang"
             className="notranslate"
             translate="no"
             aria-label="Translate this page"
-            defaultValue="en"
+            value={language}
+            onChange={event => changeLanguage(event.target.value)}
           >
-            <option value="en">English</option>
-            <option value="es">Español</option>
-            <option value="fr">Français</option>
-            <option value="de">Deutsch</option>
-            <option value="it">Italiano</option>
-            <option value="pt">Português</option>
-            <option value="zh-CN">中文 (简体)</option>
-            <option value="ja">日本語</option>
-            <option value="ko">한국어</option>
-            <option value="ar">العربية</option>
-            <option value="hi">हिन्दी</option>
-            <option value="ru">Русский</option>
+            {LANGUAGES.map(item => (
+              <option key={item.code} value={item.code}>
+                {item.label}
+              </option>
+            ))}
           </select>
         </div>
 

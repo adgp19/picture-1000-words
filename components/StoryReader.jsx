@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useStoryTranslation } from "@/contexts/useStoryTranslation";
 import {
   ENTRIES,
   imagePath,
@@ -15,6 +16,7 @@ export default function StoryReader({
 }) {
   const router = useRouter();
   const entry = ENTRIES[index];
+  const translation = useStoryTranslation(entry);
 
   const [story, setStory] = useState(initialStory);
   const [loading, setLoading] = useState(
@@ -57,14 +59,15 @@ export default function StoryReader({
   }, [entry, initialStory]);
 
   const credit = entry.credit;
-
+  const displayStory = translation?.story ?? story;
+  
   return (
     <section id="entry">
       <button
         className="back"
         id="back"
         onClick={() => {
-            router.push("/#gallery");
+            router.push("/gallery");
         }}
       >
         ← Back to gallery
@@ -119,26 +122,40 @@ export default function StoryReader({
         </span>
       </div>
 
-      <h2 id="title">{entry.title}</h2>
+        <h2
+            id="title"
+            className={translation ? "notranslate" : undefined}
+            translate={translation ? "no" : undefined}
+            >
+            {translation?.title ?? entry.title}
+        </h2>
 
-      <p className="byline" id="author">
-        by {entry.author}
-      </p>
+        <p className="byline" id="author">
+            by {entry.author}
 
-      <article className="story" id="story">
-        {loading ? (
-          <p>Loading story...</p>
-        ) : story === null ? (
-          <p>Sorry, this story could not be loaded.</p>
-        ) : (
-          story
-            .trim()
-            .split(/\n\s*\n/)
-            .map((paragraph, i) => (
-              <p key={i}>{paragraph.trim()}</p>
-            ))
-        )}
-      </article>
+            {translation?.translator && (
+                <> · translated by {translation.translator}</>
+            )}
+        </p>
+
+        <article
+            className={`story${translation ? " notranslate" : ""}`}
+            id="story"
+            translate={translation ? "no" : undefined}
+            >
+            {loading ? (
+                <p>Loading story...</p>
+            ) : displayStory === null ? (
+                <p>Sorry, this story could not be loaded.</p>
+            ) : (
+                displayStory
+                .trim()
+                .split(/\n\s*\n/)
+                .map((paragraph, i) => (
+                    <p key={i}>{paragraph.trim()}</p>
+                ))
+            )}
+        </article>
 
       <nav>
         <button
