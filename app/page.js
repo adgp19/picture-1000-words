@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import About from "@/components/About";
+import Gallery from "@/components/Gallery";
 
 export default function Home() {
   const [view, setView] = useState("home");
@@ -11,10 +12,18 @@ export default function Home() {
   useEffect(() => {
     function syncHash() {
       const hash = window.location.hash.slice(1);
-      setView(hash === "gallery" ? "gallery" : "home");
+
+      setView(
+        hash === "gallery" || hash.startsWith("entry-")
+          ? "gallery"
+          : "home"
+      );
+
+      window.scrollTo({ top: 0 });
     }
 
     syncHash();
+
     window.addEventListener("hashchange", syncHash);
 
     return () => {
@@ -35,18 +44,7 @@ export default function Home() {
           <About onBrowse={browseGallery} />
         )}
 
-        {view === "gallery" && (
-          <section id="gallery">
-            <h2 style={{ textAlign: "center" }}>Gallery</h2>
-            <p className="lead" id="count"></p>
-
-            <h3 className="shead">Fiction</h3>
-            <div className="grid" id="grid-fiction"></div>
-
-            <h3 className="shead">Nonfiction</h3>
-            <div className="grid" id="grid-nonfiction"></div>
-          </section>
-        )}
+        {view === "gallery" && <Gallery />}
       </main>
 
       <Footer />
