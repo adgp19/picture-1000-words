@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { navigateTo } from "@/lib/navigation";
 import { useStoryTranslation } from "@/contexts/useStoryTranslation";
 import {
   ENTRIES,
@@ -17,6 +19,10 @@ export default function StoryReader({
   const router = useRouter();
   const entry = ENTRIES[index];
   const translation = useStoryTranslation(entry);
+  const { language } = useLanguage();
+
+const hasHumanTranslation =
+    Boolean(entry.translations?.[language]);
 
   const [story, setStory] = useState(initialStory);
   const [loading, setLoading] = useState(
@@ -60,14 +66,14 @@ export default function StoryReader({
 
   const credit = entry.credit;
   const displayStory = translation?.story ?? story;
-  
+
   return (
     <section id="entry">
       <button
         className="back"
         id="back"
         onClick={() => {
-            router.push("/gallery");
+            navigateTo(router, "/gallery", language);
         }}
       >
         ← Back to gallery
@@ -124,8 +130,8 @@ export default function StoryReader({
 
         <h2
             id="title"
-            className={translation ? "notranslate" : undefined}
-            translate={translation ? "no" : undefined}
+            className={hasHumanTranslation ? "notranslate" : undefined}
+            translate={hasHumanTranslation ? "no" : undefined}
             >
             {translation?.title ?? entry.title}
         </h2>
@@ -139,9 +145,9 @@ export default function StoryReader({
         </p>
 
         <article
-            className={`story${translation ? " notranslate" : ""}`}
+            className={`story${hasHumanTranslation ? " notranslate" : ""}`}
             id="story"
-            translate={translation ? "no" : undefined}
+            translate={hasHumanTranslation ? "no" : undefined}
             >
             {loading ? (
                 <p>Loading story...</p>
@@ -163,7 +169,7 @@ export default function StoryReader({
             disabled={index === 0}
             onClick={() => {
                 if (index > 0) {
-                    router.push(`/stories/${ENTRIES[index - 1].file}`);
+                    navigateTo(router, `/stories/${ENTRIES[index - 1].file}`, language);
                 }
             }}
         >
@@ -175,7 +181,7 @@ export default function StoryReader({
             disabled={index === ENTRIES.length - 1}
             onClick={() => {
                 if (index < ENTRIES.length - 1) {
-                    router.push(`/stories/${ENTRIES[index + 1].file}`);
+                    navigateTo(router, `/stories/${ENTRIES[index + 1].file}`, language);
                 }
             }}
         >

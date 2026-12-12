@@ -1,14 +1,16 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { usePathname } from "next/navigation";
-import {
-  LANGUAGES,
-  useLanguage,
-} from "@/contexts/LanguageContext";
+import dynamic from "next/dynamic";
+import GoogleTranslate from "@/components/GoogleTranslate";
+
+const LanguageSelector = dynamic(
+  () => import("@/components/LanguageSelector"),
+  { ssr: false }
+);
 
 export default function Header() {
-  const { language, changeLanguage } = useLanguage();
   const pathname = usePathname();
 
   const isHome = pathname === "/";
@@ -19,7 +21,10 @@ export default function Header() {
   return (
     <>
       <header>
-        <h1>A Picture Is Worth <span>1000</span> Words</h1>
+        <h1>
+          A Picture Is Worth <span>1000</span> Words
+        </h1>
+
         <p>One picture. One thousand words. One story.</p>
 
         <nav className="topnav">
@@ -40,26 +45,9 @@ export default function Header() {
           </Link>
         </nav>
 
-        <div className="lang">
-          🌐 Read in{" "}
+        <LanguageSelector />
 
-          <select
-            id="lang"
-            className="notranslate"
-            translate="no"
-            aria-label="Translate this page"
-            value={language}
-            onChange={event => changeLanguage(event.target.value)}
-          >
-            {LANGUAGES.map(item => (
-              <option key={item.code} value={item.code}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div id="google_translate_element"></div>
+        <GoogleTranslate />
       </header>
 
       <div className="strip"></div>

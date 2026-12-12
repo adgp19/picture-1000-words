@@ -26,45 +26,59 @@ export const LANGUAGES = [
 
 export function LanguageProvider({ children }) {
   const [language, setLanguage] = useState("en");
+  const [languageReady, setLanguageReady] = useState(false);
 
   useEffect(() => {
+    const saved = localStorage.getItem("site-language");
+
     const match = document.cookie.match(
-      /(?:^|;\s*)googtrans=\/[^/]*\/([^;]+)/
+        /(?:^|;\s*)googtrans=\/[^/]*\/([^;]+)/
     );
 
-    const saved = match ? match[1] : "en";
+    const preferred = saved || (match ? match[1] : "en");
 
-    if (LANGUAGES.some(item => item.code === saved)) {
-      setLanguage(saved);
+    setLanguage(
+        LANGUAGES.some(item => item.code === preferred)
+        ? preferred
+        : "en"
+    );
+
+    setLanguageReady(true);
+    }, []);
+
+    function changeLanguage(lang) {
+        if (!LANGUAGES.some(item => item.code === lang)) {
+            return;
+        }
+
+        if (lang === language) return;
+
+        localStorage.setItem("site-language", lang);
+
+        const host = window.location.hostname;
+        const expire =
+            "expires=Thu, 01 Jan 1970 00:00:00 GMT";
+
+        document.cookie =
+            `googtrans=; path=/; ${expire}`;
+
+        document.cookie =
+            `googtrans=; path=/; domain=${host}; ${expire}`;
+
+        if (lang !== "en") {
+            document.cookie =
+            `googtrans=/en/${lang}; path=/; max-age=31536000`;
+
+            document.cookie =
+            `googtrans=/en/${lang}; path=/; domain=${host}; max-age=31536000`;
+        }
+
+        window.location.reload();
     }
-  }, []);
-
-  function changeLanguage(lang) {
-    if (!LANGUAGES.some(item => item.code === lang)) {
-      return;
-    }
-
-    setLanguage(lang);
-
-    const host = window.location.hostname;
-    const expire =
-      "expires=Thu, 01 Jan 1970 00:00:00 GMT";
-
-    document.cookie =
-      `googtrans=; path=/; ${expire}`;
-
-    document.cookie =
-      `googtrans=; path=/; domain=${host}; ${expire}`;
-
-    if (lang !== "en") {
-      document.cookie =
-        `googtrans=/en/${lang}; path=/; max-age=31536000`;
-    }
-  }
 
   return (
     <LanguageContext.Provider
-      value={{ language, changeLanguage }}
+      value={{ language, changeLanguage, languageReady }}
     >
       {children}
     </LanguageContext.Provider>
