@@ -23,8 +23,6 @@ export function AuthProvider({ children }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        console.log("Auth event:", event);
-        console.log("User signed in:", Boolean(session?.user));
 
         setSession(session);
         setUser(session?.user ?? null);
