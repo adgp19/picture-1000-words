@@ -1,0 +1,157 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  ENTRIES,
+  imagePath,
+  storyPath,
+  wordCount,
+} from "@/lib/stories";
+
+export default function StoryReader({ index }) {
+  const entry = ENTRIES[index];
+  const [story, setStory] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadStory() {
+      try {
+        const response = await fetch(storyPath(entry));
+
+        if (!response.ok) {
+          throw new Error("Unable to load story");
+        }
+
+        const text = await response.text();
+
+        if (active) {
+          setStory(text.replace(/\r\n/g, "\n"));
+        }
+      } catch {
+        if (active) {
+          setStory(null);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadStory();
+
+    return () => {
+      active = false;
+    };
+  }, [entry]);
+
+  const credit = entry.credit;
+
+  return (
+    <section id="entry">
+      <button
+        className="back"
+        id="back"
+        onClick={() => {
+          window.location.hash = "gallery";
+        }}
+      >
+        ← Back to gallery
+      </button>
+
+      <figure>
+        <img
+          id="pic"
+          src={imagePath(entry)}
+          alt={entry.alt || entry.title}
+        />
+
+        <figcaption id="cap">
+          {credit && (
+            <>
+              Photo: {credit.by}
+
+              {credit.source && (
+                <>
+                  {" · "}
+                  {credit.url ? (
+                    <a
+                      href={credit.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {credit.source}
+                    </a>
+                  ) : (
+                    credit.source
+                  )}
+                </>
+              )}
+
+              {credit.year && ` (${credit.year})`}
+            </>
+          )}
+        </figcaption>
+      </figure>
+
+      <div className="meta">
+        <span id="num">
+          No. {index + 1} ·{" "}
+          {entry.category === "nonfiction"
+            ? "Nonfiction"
+            : "Fiction"}
+        </span>
+
+        <span id="wc">
+          {story !== null &&
+            `${wordCount(story).toLocaleString("en-US")} / 1,000 words`}
+        </span>
+      </div>
+
+      <h2 id="title">{entry.title}</h2>
+
+      <p className="byline" id="author">
+        by {entry.author}
+      </p>
+
+      <article className="story" id="story">
+        {loading ? (
+          <p>Loading story...</p>
+        ) : story === null ? (
+          <p>Sorry, this story could not be loaded.</p>
+        ) : (
+          story
+            .trim()
+            .split(/\n\s*\n/)
+            .map((paragraph, i) => (
+              <p key={i}>{paragraph.trim()}</p>
+            ))
+        )}
+      </article>
+
+      <nav>
+        <button
+          id="prev"
+          disabled={index === 0}
+          onClick={() => {
+            window.location.hash = `entry-${index}`;
+          }}
+        >
+          ← Older
+        </button>
+
+        <button
+          id="next"
+          disabled={index === ENTRIES.length - 1}
+          onClick={() => {
+            window.location.hash = `entry-${index + 2}`;
+          }}
+        >
+          Newer →
+        </button>
+      </nav>
+    </section>
+  );
+}

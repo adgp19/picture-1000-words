@@ -1,4 +1,4 @@
-export default function Header() {
+export default function Header({ view }) {
   return (
     <>
       <header>
@@ -6,8 +6,21 @@ export default function Header() {
         <p>One picture. One thousand words. One story.</p>
 
         <nav className="topnav">
-          <a href="#home" id="nav-home">About</a>
-          <a href="#gallery" id="nav-gallery">Gallery</a>
+          <a
+            href="#home"
+            id="nav-home"
+            className={view === "home" ? "on" : ""}
+          >
+            About
+          </a>
+
+          <a
+            href="#gallery"
+            id="nav-gallery"
+            className={view !== "home" ? "on" : ""}
+          >
+            Gallery
+          </a>
         </nav>
 
         <div className="lang">
