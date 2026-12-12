@@ -1,4 +1,16 @@
-export default function Header({ view }) {
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+export default function Header() {
+  const pathname = usePathname();
+
+  const isHome = pathname === "/";
+  const isGallery =
+    pathname === "/gallery" ||
+    pathname.startsWith("/stories/");
+
   return (
     <>
       <header>
@@ -6,21 +18,21 @@ export default function Header({ view }) {
         <p>One picture. One thousand words. One story.</p>
 
         <nav className="topnav">
-          <a
-            href="/#home"
+          <Link
+            href="/"
             id="nav-home"
-            className={view === "home" ? "on" : ""}
+            className={isHome ? "on" : ""}
           >
             About
-          </a>
+          </Link>
 
-          <a
-            href="/#gallery"
+          <Link
+            href="/gallery"
             id="nav-gallery"
-            className={view !== "home" ? "on" : ""}
+            className={isGallery ? "on" : ""}
           >
             Gallery
-          </a>
+          </Link>
         </nav>
 
         <div className="lang">

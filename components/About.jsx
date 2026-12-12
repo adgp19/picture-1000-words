@@ -1,4 +1,6 @@
-export default function About({ onBrowse }) {
+import Link from "next/link";
+
+export default function About() {
   return (
     <section id="home" className="about">
       <h2>About this project</h2>
@@ -18,9 +20,13 @@ export default function About({ onBrowse }) {
       </p>
 
       <p className="cta">
-        <button id="enter" onClick={onBrowse}>
+        <Link
+          href="/gallery"
+          id="enter"
+          className="cta-button"
+        >
           Browse the gallery →
-        </button>
+        </Link>
       </p>
     </section>
   );

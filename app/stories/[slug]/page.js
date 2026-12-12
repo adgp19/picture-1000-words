@@ -8,8 +8,6 @@ import {
 
 import { loadStoryText } from "@/lib/stories.server";
 
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import StoryReader from "@/components/StoryReader";
 
 export function generateStaticParams() {
@@ -41,17 +39,9 @@ export async function generateMetadata({ params }) {
 
 export default function StoryPage({ params }) {
   return (
-    <>
-      <Header view="entry" />
-
-      <main>
-        <Suspense fallback={<p>Loading story...</p>}>
-          <StoryContent params={params} />
-        </Suspense>
-      </main>
-
-      <Footer />
-    </>
+    <Suspense fallback={<p>Loading story...</p>}>
+      <StoryContent params={params} />
+    </Suspense>
   );
 }
 

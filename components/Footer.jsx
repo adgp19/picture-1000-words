@@ -1,9 +1,11 @@
+import Link from "next/link";
+
 export default function Footer() {
   return (
     <footer>
-      <a href="/privacy">Privacy Policy</a>
+      <Link href="/privacy">Privacy Policy</Link>
       {" · "}
-      <a href="/terms">Terms of Service</a>
+      <Link href="/terms">Terms of Service</Link>
       <br />
       © A Picture Is Worth 1000 Words
     </footer>
