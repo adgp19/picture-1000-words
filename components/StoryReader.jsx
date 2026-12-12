@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   ENTRIES,
   imagePath,
@@ -8,12 +9,20 @@ import {
   wordCount,
 } from "@/lib/stories";
 
-export default function StoryReader({ index }) {
+export default function StoryReader({
+  index,
+  initialStory = null,
+}) {
+  const router = useRouter();
   const entry = ENTRIES[index];
-  const [story, setStory] = useState(null);
-  const [loading, setLoading] = useState(true);
+
+  const [story, setStory] = useState(initialStory);
+  const [loading, setLoading] = useState(
+    initialStory === null
+  );
 
   useEffect(() => {
+    if (initialStory !== null) return;
     let active = true;
 
     async function loadStory() {
@@ -45,7 +54,7 @@ export default function StoryReader({ index }) {
     return () => {
       active = false;
     };
-  }, [entry]);
+  }, [entry, initialStory]);
 
   const credit = entry.credit;
 
@@ -55,7 +64,7 @@ export default function StoryReader({ index }) {
         className="back"
         id="back"
         onClick={() => {
-          window.location.hash = "gallery";
+            router.push("/#gallery");
         }}
       >
         ← Back to gallery
@@ -133,21 +142,25 @@ export default function StoryReader({ index }) {
 
       <nav>
         <button
-          id="prev"
-          disabled={index === 0}
-          onClick={() => {
-            window.location.hash = `entry-${index}`;
-          }}
+            id="prev"
+            disabled={index === 0}
+            onClick={() => {
+                if (index > 0) {
+                    router.push(`/stories/${ENTRIES[index - 1].file}`);
+                }
+            }}
         >
           ← Older
         </button>
 
         <button
-          id="next"
-          disabled={index === ENTRIES.length - 1}
-          onClick={() => {
-            window.location.hash = `entry-${index + 2}`;
-          }}
+            id="next"
+            disabled={index === ENTRIES.length - 1}
+            onClick={() => {
+                if (index < ENTRIES.length - 1) {
+                    router.push(`/stories/${ENTRIES[index + 1].file}`);
+                }
+            }}
         >
           Newer →
         </button>

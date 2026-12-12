@@ -1,12 +1,17 @@
+"use client";
+
+import { useRouter } from "next/navigation";
 import { imagePath, getStoryNumber } from "@/lib/stories";
 
 export default function StoryCard({ entry, words }) {
+  const router = useRouter();
+
   return (
     <button
       className="card"
       data-idx={getStoryNumber(entry) - 1}
       onClick={() => {
-        window.location.hash = `entry-${getStoryNumber(entry)}`;
+        router.push(`/stories/${entry.file}`);
       }}
     >
       <img

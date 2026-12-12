@@ -1,16 +1,18 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import About from "@/components/About";
 import Gallery from "@/components/Gallery";
-import StoryReader from "@/components/StoryReader";
+
 import { ENTRIES } from "@/lib/stories";
 
 export default function Home() {
+  const router = useRouter();
   const [view, setView] = useState("home");
-  const [storyIndex, setStoryIndex] = useState(0);
 
   useEffect(() => {
     function syncHash() {
@@ -20,13 +22,11 @@ export default function Home() {
       const index = match ? Number(match[1]) - 1 : -1;
 
       if (index >= 0 && index < ENTRIES.length) {
-        setStoryIndex(index);
-        setView("entry");
-      } else if (hash === "#gallery") {
-        setView("gallery");
-      } else {
-        setView("home");
+        router.replace(`/stories/${ENTRIES[index].file}`);
+        return;
       }
+
+      setView(hash === "#gallery" ? "gallery" : "home");
 
       window.scrollTo({ top: 0 });
     }
@@ -38,7 +38,7 @@ export default function Home() {
     return () => {
       window.removeEventListener("hashchange", syncHash);
     };
-  }, []);
+  }, [router]);
 
   function browseGallery() {
     window.location.hash = "gallery";
@@ -54,13 +54,6 @@ export default function Home() {
         )}
 
         {view === "gallery" && <Gallery />}
-
-        {view === "entry" && (
-          <StoryReader
-            key={storyIndex}
-            index={storyIndex}
-          />
-        )}
       </main>
 
       <Footer />

@@ -7,7 +7,7 @@ export default function Header({ view }) {
 
         <nav className="topnav">
           <a
-            href="#home"
+            href="/#home"
             id="nav-home"
             className={view === "home" ? "on" : ""}
           >
@@ -15,7 +15,7 @@ export default function Header({ view }) {
           </a>
 
           <a
-            href="#gallery"
+            href="/#gallery"
             id="nav-gallery"
             className={view !== "home" ? "on" : ""}
           >
