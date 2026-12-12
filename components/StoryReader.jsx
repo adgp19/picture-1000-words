@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { navigateTo } from "@/lib/navigation";
 import { useStoryTranslation } from "@/contexts/useStoryTranslation";
+import StoryReactions from "@/components/community/StoryReactions";
 import {
   ENTRIES,
   imagePath,
@@ -162,6 +163,7 @@ const hasHumanTranslation =
                 ))
             )}
         </article>
+        <StoryReactions slug={entry.file} />
 
       <nav>
         <button
