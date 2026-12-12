@@ -10,6 +10,11 @@ const LanguageSelector = dynamic(
   { ssr: false }
 );
 
+const AuthBar = dynamic(
+  () => import("@/components/community/AuthBar"),
+  { ssr: false }
+);
+
 export default function Header() {
   const pathname = usePathname();
 
@@ -46,7 +51,7 @@ export default function Header() {
         </nav>
 
         <LanguageSelector />
-
+        <AuthBar />
         <GoogleTranslate />
       </header>
 

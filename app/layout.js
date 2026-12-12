@@ -2,8 +2,10 @@ import { Suspense } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { AuthProvider } from "@/contexts/AuthContext";
 
 import "./globals.css";
+import "./community.css";
 
 export const metadata = {
   title: "A Picture Is Worth 1000 Words",
@@ -15,15 +17,17 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <LanguageProvider>
-          <Suspense fallback={null}>
-            <Header />
-          </Suspense>
+        <AuthProvider>
+          <LanguageProvider>
+            <Suspense fallback={null}>
+              <Header />
+            </Suspense>
 
-          <main>{children}</main>
+            <main>{children}</main>
 
-          <Footer />
-        </LanguageProvider>
+            <Footer />
+          </LanguageProvider>
+        </AuthProvider>
       </body>
     </html>
   );
