@@ -3,9 +3,16 @@
 import { useEffect, useState } from "react";
 import { ENTRIES, storyPath, wordCount } from "@/lib/stories";
 import StoryCard from "@/components/StoryCard";
+import { useGalleryStats } from "@/contexts/useGalleryStats";
 
 export default function Gallery() {
   const [counts, setCounts] = useState({});
+  const {
+  stats,
+  likedStories,
+  loading: statsLoading,
+  error: statsError,
+} = useGalleryStats();
 
   useEffect(() => {
     let active = true;
@@ -55,6 +62,10 @@ export default function Gallery() {
         key={entry.file}
         entry={entry}
         words={counts[entry.file]}
+        stats={stats[entry.file]}
+        liked={likedStories.has(entry.file)}
+        statsLoading={statsLoading}
+        statsError={statsError}
       />
     ));
   }

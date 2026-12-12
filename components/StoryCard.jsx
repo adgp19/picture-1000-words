@@ -6,13 +6,23 @@ import { useStoryTranslation } from "@/contexts/useStoryTranslation";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { navigateTo } from "@/lib/navigation";
 
-export default function StoryCard({ entry, words }) {
+export default function StoryCard({
+  entry,
+  words,
+  stats,
+  liked = false,
+  statsLoading = false,
+  statsError = "",
+}) {
   const router = useRouter();
   const translation = useStoryTranslation(entry);
   const { language } = useLanguage();
 
 const hasHumanTranslation =
   Boolean(entry.translations?.[language]);
+  const totalLikes = stats?.likes ?? 0;
+  const ratingCount = stats?.count ?? 0;
+  const averageRating = stats?.avg ?? null;
 
   return (
     <button
@@ -46,6 +56,26 @@ const hasHumanTranslation =
         {translation?.title ?? entry.title}
       </b>
       <em>by {entry.author}</em>
+      <div
+        className="cstats notranslate"
+        translate="no"
+      >
+        {statsLoading ? (
+          "Loading statistics..."
+        ) : statsError ? (
+          "Statistics unavailable"
+        ) : (
+          <>
+            {ratingCount > 0 && averageRating !== null
+              ? `★ ${averageRating.toFixed(1)} (${ratingCount})`
+              : "☆ No ratings yet"}
+
+            {" · "}
+
+            {liked ? "♥" : "♡"} {totalLikes}
+          </>
+        )}
+      </div>
     </button>
   );
 }
