@@ -25,6 +25,12 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+      - name: Check starter asset references
+        run: |
+          if git grep -n -E 'page\.module\.css|next\.svg|vercel\.svg|file\.svg|globe\.svg|window\.svg' -- app components contexts lib tests public; then
+            echo "Starter asset references require review"
+            exit 1
+          fi
       - run: npm ci
       - run: npm run validate:i18n
       - run: npm run lint
