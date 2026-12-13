@@ -22,6 +22,7 @@ export default function AdminDashboard() {
   const {
     t,
     language,
+    languageReady,
     direction,
   } = useTranslation();
 
@@ -34,6 +35,10 @@ export default function AdminDashboard() {
     lang: language,
     dir: direction,
   };
+
+  if (!languageReady) {
+    return null;
+  }
 
   if (!authReady || !adminReady) {
     return (

@@ -1,9 +1,12 @@
+
 "use client";
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 
@@ -11,63 +14,127 @@ import { useAuth } from "@/contexts/AuthContext";
 
 const AdminContext = createContext(null);
 
+const ADMIN_REFRESH_INTERVAL = 60_000;
+
 export function AdminProvider({ children }) {
   const { supabase, user, authReady } = useAuth();
 
   const userId = user?.id ?? null;
 
+  return (
+    <AdminAuthorization
+      key={authReady && userId ? userId : "guest"}
+      supabase={supabase}
+      userId={userId}
+      authReady={authReady}
+    >
+      {children}
+    </AdminAuthorization>
+  );
+}
+
+function AdminAuthorization({
+  children,
+  supabase,
+  userId,
+  authReady,
+}) {
   const [result, setResult] = useState(null);
+
+  const activeRef = useRef(false);
+  const requestRef = useRef(0);
+
+  const refreshAdmin = useCallback(async () => {
+    if (!authReady || !userId || !activeRef.current) {
+      return false;
+    }
+
+    const requestId = ++requestRef.current;
+
+    try {
+      const { data, error } =
+        await supabase.rpc("is_admin");
+
+      if (error) throw error;
+
+      if (
+        !activeRef.current ||
+        requestId !== requestRef.current
+      ) {
+        return false;
+      }
+
+      const allowed = data === true;
+
+      setResult({
+        isAdmin: allowed,
+        error: "",
+      });
+
+      return allowed;
+    } catch (error) {
+      if (
+        activeRef.current &&
+        requestId === requestRef.current
+      ) {
+        setResult({
+          isAdmin: false,
+          error:
+            error?.message ||
+            "Administrator verification failed.",
+        });
+      }
+
+      return false;
+    }
+  }, [supabase, userId, authReady]);
 
   useEffect(() => {
     if (!authReady || !userId) return;
 
-    let active = true;
+    activeRef.current = true;
 
-    async function checkAdmin() {
-      try {
-        const { data, error } =
-          await supabase.rpc("is_admin");
+    refreshAdmin();
 
-        if (error) throw error;
-
-        if (active) {
-          setResult({
-            userId,
-            isAdmin: data === true,
-            error: "",
-          });
-        }
-      } catch (error) {
-        if (active) {
-          setResult({
-            userId,
-            isAdmin: false,
-            error: error.message,
-          });
-        }
+    function refreshWhenVisible() {
+      if (document.visibilityState === "visible") {
+        refreshAdmin();
       }
     }
 
-    checkAdmin();
+    const interval = window.setInterval(
+      refreshWhenVisible,
+      ADMIN_REFRESH_INTERVAL
+    );
+
+    document.addEventListener(
+      "visibilitychange",
+      refreshWhenVisible
+    );
 
     return () => {
-      active = false;
-    };
-  }, [supabase, userId, authReady]);
+      activeRef.current = false;
+      requestRef.current += 1;
 
-  const current =
-    userId && result?.userId === userId
-      ? result
-      : null;
+      window.clearInterval(interval);
+
+      document.removeEventListener(
+        "visibilitychange",
+        refreshWhenVisible
+      );
+    };
+  }, [authReady, userId, refreshAdmin]);
 
   const isAdmin = Boolean(
-    authReady && current?.isAdmin
+    authReady &&
+    userId &&
+    result?.isAdmin
   );
 
   const adminReady =
-    authReady && (!userId || current !== null);
+    authReady && (!userId || result !== null);
 
-  const adminError = current?.error ?? "";
+  const adminError = result?.error ?? "";
 
   return (
     <AdminContext.Provider
@@ -75,6 +142,7 @@ export function AdminProvider({ children }) {
         isAdmin,
         adminReady,
         adminError,
+        refreshAdmin,
       }}
     >
       {children}

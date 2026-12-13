@@ -2,8 +2,54 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
+function getSafeDestination(savedPath, origin) {
+  const fallback = new URL("/", origin);
+
+  if (
+    typeof savedPath !== "string" ||
+    !savedPath.startsWith("/") ||
+    savedPath.startsWith("//") ||
+    savedPath.includes("\\")
+  ) {
+    return fallback;
+  }
+
+  try {
+    const target = new URL(savedPath, origin);
+
+    if (target.origin !== origin) {
+      return fallback;
+    }
+
+    if (
+      target.pathname === "/auth" ||
+      target.pathname.startsWith("/auth/")
+    ) {
+      return fallback;
+    }
+
+    return target;
+  } catch {
+    return fallback;
+  }
+}
+
+function redirectWithoutCache(destination) {
+  const response = NextResponse.redirect(destination);
+
+  response.headers.set(
+    "Cache-Control",
+    "no-store, max-age=0"
+  );
+
+  response.cookies.delete("auth_return_path");
+
+  return response;
+}
+
 export async function GET(request) {
   const { searchParams, origin } = new URL(request.url);
+
   const code = searchParams.get("code");
 
   const cookieStore = await cookies();
@@ -12,38 +58,35 @@ export async function GET(request) {
     "auth_return_path"
   )?.value;
 
-  let destination = new URL("/", origin);
-
-  try {
-    const next = decodeURIComponent(savedPath || "/");
-    const target = new URL(next, origin);
-
-    if (
-      target.origin === origin &&
-      !target.pathname.startsWith("/auth/")
-    ) {
-      destination = target;
-    }
-  } catch {
-    // Fall back to the homepage.
-  }
+  const destination = getSafeDestination(
+    savedPath,
+    origin
+  );
 
   if (code) {
-    const supabase = await createClient();
+    try {
+      const supabase = await createClient();
 
-    const { error } =
-      await supabase.auth.exchangeCodeForSession(code);
+      const { error } =
+        await supabase.auth.exchangeCodeForSession(code);
 
-    if (!error) {
-      cookieStore.delete("auth_return_path");
+      if (!error) {
+        return redirectWithoutCache(destination);
+      }
 
-      return NextResponse.redirect(destination);
+      console.error(
+        "Authentication error:",
+        error.message
+      );
+    } catch (error) {
+      console.error(
+        "Authentication callback failed:",
+        error.message
+      );
     }
-
-    console.error("Authentication error:", error.message);
   }
 
-  return NextResponse.redirect(
-    `${origin}/?auth_error=callback`
+  return redirectWithoutCache(
+    new URL("/?auth_error=callback", origin)
   );
 }

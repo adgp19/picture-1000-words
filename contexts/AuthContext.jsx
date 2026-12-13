@@ -11,6 +11,18 @@ import { createClient } from "@/lib/supabase/client";
 
 const AuthContext = createContext(null);
 
+function getSecureCookieAttribute() {
+  return window.location.protocol === "https:"
+    ? "; Secure"
+    : "";
+}
+
+function clearReturnPath() {
+  document.cookie =
+    "auth_return_path=; Path=/; Max-Age=0; SameSite=Lax" +
+    getSecureCookieAttribute();
+}
+
 export function AuthProvider({ children }) {
   const [supabase] = useState(() => createClient());
 
@@ -23,11 +35,10 @@ export function AuthProvider({ children }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(
       (event, session) => {
-
         setSession(session);
         setUser(session?.user ?? null);
         setAuthReady(true);
-        }
+      }
     );
 
     return () => {
@@ -35,31 +46,47 @@ export function AuthProvider({ children }) {
     };
   }, [supabase]);
 
-    async function signInWithGoogle() {
-        const returnPath =
-            window.location.pathname + window.location.search;
+  async function signInWithGoogle() {
+    const returnPath =
+      window.location.pathname +
+      window.location.search;
 
-        document.cookie =
-            `auth_return_path=${encodeURIComponent(returnPath)}; ` +
-            "Path=/; Max-Age=600; SameSite=Lax" +
-            (window.location.protocol === "https:" ? "; Secure" : "");
+    document.cookie =
+      `auth_return_path=${encodeURIComponent(returnPath)}; ` +
+      "Path=/; Max-Age=600; SameSite=Lax" +
+      getSecureCookieAttribute();
 
-        return supabase.auth.signInWithOAuth({
-            provider: "google",
-            options: {
-            redirectTo: `${window.location.origin}/auth/callback`,
+    try {
+      const result =
+        await supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: {
+            redirectTo:
+              `${window.location.origin}/auth/callback`,
             queryParams: {
-                prompt: "select_account",
+              prompt: "select_account",
             },
-            },
+          },
         });
+
+      if (result.error) {
+        clearReturnPath();
+      }
+
+      return result;
+    } catch (error) {
+      clearReturnPath();
+      throw error;
     }
+  }
 
   async function signOut() {
+    clearReturnPath();
+
     return supabase.auth.signOut({
-        scope: "local",
+      scope: "local",
     });
-    }
+  }
 
   return (
     <AuthContext.Provider

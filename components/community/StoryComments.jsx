@@ -56,7 +56,10 @@ function CommentContent({ slug, user, supabase }) {
     direction,
   } = useTranslation();
 
-  const { isAdmin } = useAdmin();
+  const {
+    isAdmin,
+    refreshAdmin,
+  } = useAdmin();
 
   const [comments, setComments] = useState([]);
   const [draft, setDraft] = useState("");
@@ -251,6 +254,13 @@ function CommentContent({ slug, user, supabase }) {
 
     try {
       if (isAdmin && !isOwner) {
+        const allowed = await refreshAdmin();
+
+        if (!allowed) {
+          setError("comments.deleteError");
+          return;
+        }
+
         const { error } = await supabase.rpc(
           "admin_delete_comment",
           {
@@ -285,8 +295,15 @@ function CommentContent({ slug, user, supabase }) {
     } catch (error) {
       console.error(
         "Deleting comment failed:",
-        error.message
+        error?.message
       );
+
+      if (
+        !isOwner &&
+        error?.code === "42501"
+      ) {
+        await refreshAdmin();
+      }
 
       setError("comments.deleteError");
     } finally {

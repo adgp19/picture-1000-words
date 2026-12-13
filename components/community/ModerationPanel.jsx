@@ -4,9 +4,11 @@ import {
   useState,
   useEffect,
   useCallback,
+  useRef,
 } from "react";
 
 import { useAuth } from "@/contexts/AuthContext";
+import { useAdmin } from "@/contexts/AdminContext";
 import { useTranslation } from "@/contexts/useTranslation";
 import { loadModerationData } from "@/lib/moderation";
 import { getStory } from "@/lib/stories";
@@ -18,6 +20,11 @@ function storyTitle(slug) {
 
 export default function ModerationPanel() {
   const { supabase } = useAuth();
+
+  const {
+    isAdmin,
+    refreshAdmin,
+  } = useAdmin();
 
   const {
     t,
@@ -35,6 +42,10 @@ export default function ModerationPanel() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState(null);
+  const activeRef = useRef(false);
+  const requestRef = useRef(0);
+  const actionRef = useRef(false);
+  const lifecycleRef = useRef(0);
 
   const numberFormat =
     new Intl.NumberFormat(language);
@@ -56,82 +67,179 @@ export default function ModerationPanel() {
     return numberFormat.format(value);
   }
 
+  
   const refresh = useCallback(async () => {
-    setLoading(true);
-    setError("");
+      if (!activeRef.current) return;
 
-    try {
-      const data =
-        await loadModerationData(supabase);
+      const requestId = ++requestRef.current;
 
-      setReportedComments(data.reportedComments);
-      setHistory(data.history);
-    } catch (error) {
-      console.error(
-        "Loading moderation data failed:",
-        error.message
-      );
+      function isCurrent() {
+        return (
+          activeRef.current &&
+          requestId === requestRef.current
+        );
+      }
 
-      setError("admin.loadError");
-    } finally {
-      setLoading(false);
-    }
-  }, [supabase]);
+      setLoading(true);
+      setError("");
 
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
+      try {
+        const allowed = await refreshAdmin();
 
-  async function moderate(comment, action) {
-    if (busy || loading) return;
+        if (!isCurrent()) return;
 
-    const deleting = action === "deleted";
-
-    const message = t(
-      deleting
-        ? "comments.confirmDelete"
-        : "admin.confirmDismiss"
-    );
-
-    if (!window.confirm(message)) return;
-
-    setBusy(true);
-    setError("");
-    setStatus(null);
-
-    try {
-      const functionName = deleting
-        ? "admin_delete_comment"
-        : "dismiss_comment_reports";
-
-      const { data, error } = await supabase.rpc(
-        functionName,
-        {
-          p_comment_id: comment.id,
+        if (!allowed) {
+          setReportedComments([]);
+          setHistory([]);
+          setError("admin.verifyError");
+          return;
         }
+
+        const data =
+          await loadModerationData(supabase);
+
+        if (!isCurrent()) return;
+
+        setReportedComments(data.reportedComments);
+        setHistory(data.history);
+      } catch (error) {
+        if (!isCurrent()) return;
+
+        console.error(
+          "Loading moderation data failed:",
+          error?.message
+        );
+
+        setReportedComments([]);
+        setHistory([]);
+        setError("admin.loadError");
+
+        if (error?.code === "42501") {
+          await refreshAdmin();
+        }
+      } finally {
+        if (isCurrent()) {
+          setLoading(false);
+        }
+      }
+    }, [supabase, refreshAdmin]);
+
+    useEffect(() => {
+      activeRef.current = true;
+      lifecycleRef.current += 1;
+
+      refresh();
+
+      return () => {
+        activeRef.current = false;
+        requestRef.current += 1;
+        lifecycleRef.current += 1;
+        actionRef.current = false;
+      };
+    }, [refresh]);
+
+    async function moderate(comment, action) {
+      if (
+        !isAdmin ||
+        busy ||
+        loading ||
+        actionRef.current ||
+        !activeRef.current
+      ) {
+        return;
+      }
+
+      if (
+        action !== "deleted" &&
+        action !== "dismissed"
+      ) {
+        return;
+      }
+
+      const deleting = action === "deleted";
+
+      const message = t(
+        deleting
+          ? "comments.confirmDelete"
+          : "admin.confirmDismiss"
       );
 
-      if (error) throw error;
+      if (!window.confirm(message)) return;
 
-      setStatus({
-        key: deleting
-          ? "admin.deleteSuccess"
-          : "admin.dismissSuccess",
-        count: data,
-      });
+      actionRef.current = true;
 
-      await refresh();
-    } catch (error) {
-      console.error(
-        "Moderation action failed:",
-        error.message
-      );
+      const lifecycleId = lifecycleRef.current;
 
-      setError("admin.actionError");
-    } finally {
-      setBusy(false);
+      function isCurrent() {
+        return (
+          activeRef.current &&
+          lifecycleId === lifecycleRef.current
+        );
+      }
+
+      setBusy(true);
+      setError("");
+      setStatus(null);
+
+      try {
+        // Verify current administrator membership.
+        const allowed = await refreshAdmin();
+
+        if (!isCurrent()) return;
+
+        if (!allowed) {
+          setReportedComments([]);
+          setHistory([]);
+          setError("admin.verifyError");
+          return;
+        }
+
+        const functionName = deleting
+          ? "admin_delete_comment"
+          : "dismiss_comment_reports";
+
+        const { data, error } = await supabase.rpc(
+          functionName,
+          {
+            p_comment_id: comment.id,
+          }
+        );
+
+        if (error) throw error;
+
+        if (!isCurrent()) return;
+
+        setStatus({
+          key: deleting
+            ? "admin.deleteSuccess"
+            : "admin.dismissSuccess",
+          count: data,
+        });
+
+        await refresh();
+      } catch (error) {
+        if (!isCurrent()) return;
+
+        console.error(
+          "Moderation action failed:",
+          error?.message
+        );
+
+        setError("admin.actionError");
+
+        if (error?.code === "42501") {
+          setReportedComments([]);
+          setHistory([]);
+
+          await refreshAdmin();
+        }
+      } finally {
+        if (isCurrent()) {
+          actionRef.current = false;
+          setBusy(false);
+        }
+      }
     }
-  }
 
   const pendingCount = reportedComments.reduce(
     (total, comment) =>
