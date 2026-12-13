@@ -7,9 +7,9 @@ export default function LegalPage() {
   return (
     <section className="legal-page">
       <h1>Terms of Service</h1>
-<p className="updated">Last updated: December 12, 2026</p>
+<p className="updated">Last updated: December 13, 2026</p>
 
-<p>By using <strong>A Picture Is Worth 1000 Words</strong> (“the site”) at <a href="https://pictureonethousandwords.com">pictureonethousandwords.com</a>, you agree to these terms. If you do not agree, please do not use the site.</p>
+<p>By using <strong>A Picture Is Worth 1000 Words</strong> (“the site”) at <a href="https://www.pictureonethousandwords.com">pictureonethousandwords.com</a>, you agree to these terms. If you do not agree, please do not use the site.</p>
 
 <h2>1. About the site</h2>
 <p>The site publishes original stories, each inspired by a single picture. Readers can browse, and signed-in readers can like and rate stories and post comments.</p>
@@ -39,13 +39,13 @@ export default function LegalPage() {
 </ul>
 
 <h2>6. Moderation</h2>
-<p>We may remove comments, ratings or likes, and suspend or delete accounts, at our discretion, particularly if they break these rules. Readers can report comments, and reports are reviewed by the site operator.</p>
+<p>We may remove comments, ratings or likes, and suspend or delete accounts, at our discretion, particularly if they break these rules. Readers can report comments, and reports are reviewed by the site operator. Administrative comment removals and report dismissals through the moderation tools are recorded. Removing a parent comment may also remove its replies and associated reports.</p>
 
 <h2>7. Translations</h2>
 <p>The site offers a “Read in” menu. Most translations are produced automatically by Google Translate and may be inaccurate or miss the author’s intended meaning. Where a story shows a translator’s name, that version was written by a person. The original English text is the authoritative version.</p>
 
 <h2>8. Third-party services and links</h2>
-<p>The site relies on services from others, such as Google, Supabase, Vercel, GitHub and Cloudflare, and links to outside websites. We are not responsible for their content or practices.</p>
+<p>The site relies on Google for sign-in, translation and fonts, Supabase for account and community data, Vercel for hosting, Cloudflare for DNS and support email forwarding, and GitHub for source control and development. The site also links to outside websites. We are not responsible for their content or practices.</p>
 
 <h2>9. No warranty</h2>
 <p>The site is provided “as is” and “as available”, without promises that it will always be available, error-free, or free of unauthorized access. To the extent the law allows, the site operator is not liable for losses arising from your use of the site.</p>

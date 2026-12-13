@@ -7,9 +7,9 @@ export default function LegalPage() {
   return (
     <section className="legal-page">
       <h1>Privacy Policy</h1>
-<p className="updated">Last updated: December 12, 2026</p>
+<p className="updated">Last updated: December 13, 2026</p>
 
-<p>This policy explains what information <strong>A Picture Is Worth 1000 Words</strong> (“the site”, “we”) collects when you visit <a href="https://pictureonethousandwords.com">pictureonethousandwords.com</a> or create an account, how we use it, and the choices you have. The site is run by an individual, who can be reached at <a href="mailto:support@pictureonethousandwords.com">support@pictureonethousandwords.com</a>.</p>
+<p>This policy explains what information <strong>A Picture Is Worth 1000 Words</strong> (“the site”, “we”) collects when you visit <a href="https://www.pictureonethousandwords.com">pictureonethousandwords.com</a> or create an account, how we use it, and the choices you have. The site is run by an individual, who can be reached at <a href="mailto:support@pictureonethousandwords.com">support@pictureonethousandwords.com</a>.</p>
 
 <h2>1. What you can do without an account</h2>
 <p>You can read every story without signing in. We do not run advertising or analytics tools on the site.</p>
@@ -23,7 +23,7 @@ export default function LegalPage() {
 
 <h2>3. What is public and what is private</h2>
 <ul>
-<li><strong>Public:</strong> your display name, the text of your comments, and when you posted them. Anyone who visits the site can see these. Overall totals for each story (number of likes, average rating, number of ratings and comments) are also public.</li>
+<li><strong>Public:</strong> your display name, the text of your comments, and when you posted them. Public database responses also include account and comment identifiers, profile creation dates, story identifiers and reply relationships. These identifiers can link comments to a profile. Overall totals for each story (number of likes, average rating, number of ratings and comments) are also public.</li>
 <li><strong>Private:</strong> your email address, your likes, and your individual ratings. Other readers cannot see them. The site operator can access stored account information, including email addresses, through the database dashboard in order to run the site, moderate comments, and respond to requests.</li>
 </ul>
 
@@ -32,20 +32,20 @@ export default function LegalPage() {
 
 <h2>5. Services that help us run the site</h2>
 <ul>
-<li><strong>Supabase</strong> provides our database and sign-in system, where account information, likes, ratings and comments are stored.</li>
+<li><strong>Supabase</strong> provides our database and sign-in system, where account information, likes, ratings, comments, reports and moderation records are stored.</li>
 <li><strong>Google</strong> provides Sign in with Google, the Google Translate tool used by the “Read in” menu, and Google Fonts for the site’s typefaces. When your browser loads these, Google may receive your IP address and basic browser information, as described in Google’s privacy policy.</li>
-<li><strong>Vercel</strong> hosts the Next.js version of the site. GitHub Pages hosts the legacy version during the migration. Hosting providers may process IP addresses, request information and ordinary server logs to deliver and secure the site.</li>
+<li><strong>Vercel</strong> hosts the site. Vercel may process IP addresses, request information and ordinary server logs to deliver and secure the site.</li>
 <li><strong>Cloudflare</strong> provides our domain name service and forwards email sent to our support address.</li>
 </ul>
 
 <h2>6. Cookies and browser storage</h2>
-<p>The site uses a small amount of browser storage only for things you ask for: a language cookie when you choose a language in the “Read in” menu, a sign-in session so you stay signed in, and a temporary return-path cookie to bring you back after signing in. We do not use advertising or tracking cookies.</p>
+<p>The site uses cookies and local storage to remember your language preference, maintain your sign-in session and temporarily remember your return path during sign-in. Third-party services may use their own cookies or storage subject to their policies. We do not use advertising or tracking cookies ourselves.</p>
 
 <h2>7. Google user data</h2>
 <p>When you sign in with Google, the site asks only for your basic profile information and email address, and uses it only to sign you in and create your account. We do not share it with anyone else except the service providers listed above that operate the sign-in system. The site’s use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
 
 <h2>8. How long we keep information, and deleting your account</h2>
-<p>We keep your account information until you ask us to delete it. To delete your account, email <a href="mailto:support@pictureonethousandwords.com">support@pictureonethousandwords.com</a> from the address on your account. Deleting an account also removes its profile, likes, ratings and comments. You can also ask us to correct or provide a copy of the information we hold about you.</p>
+<p>We keep your account information until you ask us to delete it. To delete your account, email <a href="mailto:support@pictureonethousandwords.com">support@pictureonethousandwords.com</a> from the address on your account. Deleting an account from the active database also removes its profile, likes, ratings, comments and submitted reports. Deleting a parent comment can also remove replies and associated reports. Moderation records may remain after account deletion, and previously created backups may contain information until those backups are deleted. Comment rate-limit records are scheduled for cleanup after 24 hours. You can also ask us to correct or provide a copy of the information we hold about you.</p>
 
 <h2>9. Children</h2>
 <p>The site is not directed to children under 13, and we do not knowingly collect information from them. If you believe a child has created an account, please contact us and we will delete it.</p>

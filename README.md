@@ -2,11 +2,11 @@
 
 A literary website pairing photographs with original stories, with multilingual reading, reader accounts, reactions and moderated comments.
 
-Live site: https://pictureonethousandwords.com
+Live site: https://www.pictureonethousandwords.com
 
 ## Development
 
-The Next.js migration is developed on `users-test`. The legacy GitHub Pages site remains live until the production cutover is approved.
+The Next.js site is hosted on Vercel. Develop on `users-test`; `main` is the production branch. GitHub Pages has been retired.
 
 Use Node.js 24 and npm. Run:
 
@@ -62,9 +62,9 @@ GitHub Actions runs browser regression tests, axe accessibility checks and Light
 
 ## Deployment
 
-Vercel builds the Next.js app. Configure the two public Supabase environment variables for the intended environment and allowlist its exact callback URL. Preview builds intentionally discourage indexing. Do not merge to main, change DNS or retire GitHub Pages until the production cutover is approved and rollback is prepared.
+Vercel builds the Next.js app. Configure the two public Supabase environment variables for the intended environment and allowlist its exact callback URL. Preview builds intentionally discourage indexing. Review successful CI and test the preview, including real sign-in and moderation, before approving a merge to `main`. Vercel automatically builds production from `main`. Cloudflare manages DNS and support email forwarding; routine deployments do not require DNS changes.
 
-Legacy root HTML and assets are retained temporarily for migration and rollback; Next.js content belongs under public and app.
+Legacy root HTML and duplicate assets have been removed. Next.js content belongs under `public/` and `app/`. Preserve legacy URL redirects and the public Google verification file. The `backup/pre-vercel-cutover` branch preserves the pre-migration website; use a previous successful Vercel deployment for application rollback. Database migrations require a separate rollback review. Keep encrypted database backups outside the repository and verify them before significant database changes.
 
 ## Credits and contact
 
