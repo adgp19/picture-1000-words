@@ -94,7 +94,9 @@ function AdminAuthorization({
 
     activeRef.current = true;
 
-    refreshAdmin();
+    const initialRefresh = window.setTimeout(() => {
+      refreshAdmin();
+    }, 0);
 
     function refreshWhenVisible() {
       if (document.visibilityState === "visible") {
@@ -116,6 +118,7 @@ function AdminAuthorization({
       activeRef.current = false;
       requestRef.current += 1;
 
+      window.clearTimeout(initialRefresh);
       window.clearInterval(interval);
 
       document.removeEventListener(
