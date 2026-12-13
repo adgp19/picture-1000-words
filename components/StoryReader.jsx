@@ -1,17 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import photo0 from "@/public/images/aurora.jpg";
-import photo1 from "@/public/images/subway.jpg";
-import photo2 from "@/public/images/sunset-by-the-sea.jpg";
-import photo3 from "@/public/images/hotel.jpg";
-import photo4 from "@/public/images/angel.jpg";
-import photo5 from "@/public/images/monument.jpg";
-import photo6 from "@/public/images/burn.jpg";
-import photo7 from "@/public/images/horse.jpg";
-import photo8 from "@/public/images/blur.jpg";
-import photo9 from "@/public/images/bison.jpg";
-import photo10 from "@/public/images/tvs.jpg";
+import { photos } from "@/lib/story-images.generated";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -28,19 +18,6 @@ import {
   wordCount,
 } from "@/lib/stories";
 
-const photos = {
-  "images/aurora.jpg": photo0,
-  "images/subway.jpg": photo1,
-  "images/sunset-by-the-sea.jpg": photo2,
-  "images/hotel.jpg": photo3,
-  "images/angel.jpg": photo4,
-  "images/monument.jpg": photo5,
-  "images/burn.jpg": photo6,
-  "images/horse.jpg": photo7,
-  "images/blur.jpg": photo8,
-  "images/bison.jpg": photo9,
-  "images/tvs.jpg": photo10,
-};
 
 export default function StoryReader({
   index,

@@ -10,3 +10,6 @@ next-env.d.ts
 
 # Debug logs
 npm-debug.log*
+
+# Generated story photograph mapping
+/lib/story-images.generated.js
