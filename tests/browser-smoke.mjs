@@ -35,8 +35,14 @@ try {
     console.log("PASS security headers:", path);
   }
   await visit("/");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement?.className), "skip-link");
+  await page.keyboard.press("Enter");
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "main-content");
+  assert.equal(await page.locator("#nav-home").getAttribute("aria-current"), "page");
   await page.locator("#nav-gallery").click();
   await page.waitForURL(base + "/gallery");
+  assert.equal(await page.locator("#nav-gallery").getAttribute("aria-current"), "page");
   await page.locator("#gsearch").fill("the bison");
   await page.locator("#count").filter({ hasText: "1 of 11 stories" }).waitFor();
   await page.getByRole("button", { name: "Clear filters" }).click();

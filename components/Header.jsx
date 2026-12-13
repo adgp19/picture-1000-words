@@ -32,10 +32,11 @@ export default function Header() {
 
         <p>One picture. One thousand words. One story.</p>
 
-        <nav className="topnav">
+        <nav className="topnav" aria-label="Main navigation">
           <Link
             href="/"
             id="nav-home"
+            aria-current={isHome ? "page" : undefined}
             className={isHome ? "on" : ""}
           >
             About
@@ -44,6 +45,7 @@ export default function Header() {
           <Link
             href="/gallery"
             id="nav-gallery"
+            aria-current={pathname === "/gallery" ? "page" : isGallery ? "location" : undefined}
             className={isGallery ? "on" : ""}
           >
             Gallery
