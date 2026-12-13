@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const base = "http://127.0.0.1:3000";
+const browser = await chromium.launch();
+const context = await browser.newContext();
+const page = await context.newPage();
+const errors = [];
+page.on("pageerror", error => errors.push(error.message));
+// Never contact production services or external translation scripts.
+await context.route("**/*", async route => {
+  const url = new URL(route.request().url());
+  if (url.origin === base) return route.continue();
+  if (url.hostname === "example.invalid") {
+    return route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+  }
+  return route.abort();
+});
+async function visit(path) {
+  const response = await page.goto(base + path);
+  assert.ok(response?.ok(), path);
+}
+try {
+  await visit("/");
+  await page.locator("#nav-gallery").click();
+  await page.waitForURL(base + "/gallery");
+  await page.locator("#gsearch").fill("the bison");
+  await page.locator("#count").filter({ hasText: "1 of 11 stories" }).waitFor();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await page.locator("#count").filter({ hasText: "Stories so far: 11" }).waitFor();
+  const slugs = ["the-lights","now-boarding","sunset-by-the-sea","room-537","weeping-angel","the-arrival","ashes-to-ashes","black-chariot","can-you-see-the-light","the-bison","nothing-but-the-truth"];
+  for (const slug of slugs) {
+    await visit("/stories/" + slug);
+    await page.locator("#story p").first().waitFor();
+    assert.ok((await page.locator("#story").innerText()).length > 100, slug);
+    assert.ok(await page.locator("#pic").evaluate(img => img.complete && img.naturalWidth > 0).catch(() => false) || await page.locator("#pic").evaluate(img => img.decode().then(() => true)), slug);
+    console.log("PASS story:", slug);
+  }
+  await visit("/admin");
+  await page.getByRole("heading", { name: "Administrator sign in" }).waitFor();
+  assert.equal(await page.locator(".moderation-panel").count(), 0);
+  await visit("/profile");
+  await page.getByText("Sign in to see your liked stories and manage your profile.").waitFor();
+  await visit("/#entry-1");
+  await page.waitForURL(base + "/stories/the-lights");
+  await visit("/privacy.html");
+  assert.equal(new URL(page.url()).pathname, "/privacy");
+  await visit("/terms.html");
+  assert.equal(new URL(page.url()).pathname, "/terms");
+  const callback = await context.request.get(base + "/auth/callback", { maxRedirects: 0 });
+  assert.equal(callback.status(), 307);
+  assert.match(callback.headers()["cache-control"], /no-store/);
+  assert.equal(new URL(callback.headers().location, base).pathname, "/");
+  assert.equal(new URL(callback.headers().location, base).searchParams.get("auth_error"), "callback");
+  await visit("/gallery");
+  await page.locator("#lang").selectOption("es");
+  await page.waitForFunction(() => document.querySelector("#lang")?.value === "es");
+  await page.reload();
+  await page.locator("#lang").waitFor();
+  assert.equal(await page.locator("#lang").inputValue(), "es");
+  await page.locator("#lang").selectOption("en");
+  await page.waitForFunction(() => document.querySelector("#lang")?.value === "en");
+  for (const width of [320,390,768,1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await visit("/gallery");
+    await page.locator("#gsearch").waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Gallery overflow at " + width);
+  }
+  assert.deepEqual(errors, []);
+  console.log("PASS browser smoke suite");
+} finally {
+  await browser.close();
+}
