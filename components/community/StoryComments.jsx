@@ -3,6 +3,8 @@
 import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import SignInModal from "./SignInModal";
+import { useAdmin } from "@/contexts/AdminContext";
+import ReportModal from "@/components/community/ReportModal";
 
 export default function StoryComments({ slug }) {
   const { supabase, user, authReady } = useAuth();
@@ -33,6 +35,10 @@ function CommentContent({ slug, user, supabase }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [signInMessage, setSignInMessage] = useState("");
+  const [reportTarget, setReportTarget] = useState(null);
+
+  const { isAdmin } = useAdmin();
+  const [status, setStatus] = useState("");
 
   const fetchComments = useCallback(async () => {
     const { data, error } = await supabase
@@ -150,6 +156,110 @@ function CommentContent({ slug, user, supabase }) {
     }
   }
 
+  async function deleteComment(comment) {
+    if (!user || busy) return;
+
+    const isOwner = comment.user_id === user.id;
+
+    if (!isOwner && !isAdmin) return;
+
+    const confirmed = window.confirm(
+        "Permanently delete this comment and all attached replies?"
+    );
+
+    if (!confirmed) return;
+
+    setBusy(true);
+    setError("");
+    setStatus("");
+
+    try {
+        if (isAdmin && !isOwner) {
+        const { error } = await supabase.rpc(
+            "admin_delete_comment",
+            {
+            p_comment_id: comment.id,
+            }
+        );
+
+        if (error) throw error;
+        } else {
+        const { data, error } = await supabase
+            .from("comments")
+            .delete()
+            .eq("id", comment.id)
+            .eq("story", slug)
+            .eq("user_id", user.id)
+            .select("id");
+
+        if (error) throw error;
+
+        if (!data?.length) {
+            throw new Error(
+            "The comment could not be deleted."
+            );
+        }
+        }
+
+        cancelReply();
+
+        setComments(await fetchComments());
+
+        setStatus("Comment deleted.");
+    } catch (error) {
+        setError(error.message);
+    } finally {
+        setBusy(false);
+    }
+  }
+
+  async function reportComment(comment, reason = "") {
+    if (!user || busy || !comment) return;
+
+    if (comment.user_id === user.id) return;
+
+    const cleanReason = reason.trim();
+
+    if (cleanReason.length > 500) return;
+
+    setBusy(true);
+    setError("");
+    setStatus("");
+
+    try {
+        const { error } = await supabase
+        .from("comment_reports")
+        .insert({
+            comment_id: comment.id,
+            reason: cleanReason || null,
+        });
+
+        if (error) {
+        if (error.code === "23505") {
+            setStatus(
+            "You have already reported this comment."
+            );
+
+            setReportTarget(null);
+            return;
+        }
+
+        throw error;
+        }
+
+        setStatus(
+        "Thanks, we will review your report."
+        );
+
+        setReportTarget(null);
+    } catch (error) {
+        setError(error.message);
+        setReportTarget(null);
+    } finally {
+        setBusy(false);
+    }
+  }
+
   function renderReplyBox() {
     return (
       <div className="composer replybox">
@@ -191,6 +301,14 @@ function CommentContent({ slug, user, supabase }) {
   }
 
   function renderComment(comment, isReply = false) {
+    const isOwner =
+        Boolean(user) && comment.user_id === user.id;
+
+    const canDelete =
+        Boolean(user) && (isOwner || isAdmin);
+
+    const canReport =
+        Boolean(user) && !isOwner;
     return (
       <div
         key={comment.id}
@@ -213,6 +331,27 @@ function CommentContent({ slug, user, supabase }) {
           >
             Reply
           </button>
+          {canDelete && (
+            <button
+                type="button"
+                className="linkbtn"
+                disabled={busy}
+                onClick={() => deleteComment(comment)}
+            >
+                Delete
+            </button>
+            )}
+
+            {canReport && (
+            <button
+                type="button"
+                className="linkbtn"
+                disabled={busy}
+                onClick={() => setReportTarget(comment)}
+            >
+                Report
+            </button>
+            )}
         </div>
 
         <p className="cbody">{comment.body}</p>
@@ -305,6 +444,11 @@ function CommentContent({ slug, user, supabase }) {
           {error}
         </p>
       )}
+      {status && (
+        <p className="rx-note" role="status">
+            {status}
+        </p>
+      )}
 
       {loading && <p>Loading comments...</p>}
 
@@ -336,6 +480,15 @@ function CommentContent({ slug, user, supabase }) {
         <SignInModal
           message={signInMessage}
           onClose={() => setSignInMessage("")}
+        />
+      )}
+      {reportTarget && (
+        <ReportModal
+            busy={busy}
+            onClose={() => setReportTarget(null)}
+            onSubmit={(reason) =>
+            reportComment(reportTarget, reason)
+            }
         />
       )}
     </div>

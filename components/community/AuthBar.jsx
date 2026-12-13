@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import SignInModal from "./SignInModal";
 import SiteLink from "@/components/SiteLink";
+import { useAdmin } from "@/contexts/AdminContext";
 
 export default function AuthBar() {
   const { user, authReady, signOut } = useAuth();
+  const { isAdmin, adminReady } = useAdmin();
 
   const [showModal, setShowModal] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -51,6 +53,11 @@ export default function AuthBar() {
             <SiteLink href="/profile">
               My profile
             </SiteLink>
+            {adminReady && isAdmin && (
+              <SiteLink href="/admin">
+                Admin
+              </SiteLink>
+            )}
 
             <button
               disabled={busy}

@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { AdminProvider } from "@/contexts/AdminContext";
 
 import "./globals.css";
 import "./community.css";
@@ -18,15 +19,17 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body>
         <AuthProvider>
-          <LanguageProvider>
-            <Suspense fallback={null}>
-              <Header />
-            </Suspense>
+          <AdminProvider>
+            <LanguageProvider>
+              <Suspense fallback={null}>
+                <Header />
+              </Suspense>
 
-            <main>{children}</main>
+              <main>{children}</main>
 
-            <Footer />
-          </LanguageProvider>
+              <Footer />
+            </LanguageProvider>
+          </AdminProvider>
         </AuthProvider>
       </body>
     </html>

@@ -48,3 +48,247 @@ button.starbtn:hover:not(:disabled){background:none;color:var(--accent)}
 .pf-list{list-style:none;padding:0;margin:0}
 .pf-list li{padding:8px 0;border-bottom:1px dashed var(--line)}
 .pf-list small{color:var(--muted)}
+/* Administrator dashboard */
+
+#admin {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+#admin h2 {
+  text-align: center;
+  font-family: "Playfair Display", serif;
+  margin-bottom: 12px;
+}
+
+#admin .admin-subtitle {
+  text-align: center;
+  opacity: 0.75;
+  margin-bottom: 28px;
+}
+
+#admin button {
+  font-family: inherit;
+}
+
+#admin a {
+  color: inherit;
+}
+
+/* Moderation dashboard statistics */
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0 8px;
+}
+
+.admin-stat {
+  border: 1px solid rgba(120, 100, 70, 0.4);
+  border-radius: 4px;
+  padding: 18px 10px;
+  text-align: center;
+}
+
+.admin-stat strong {
+  display: block;
+  font-family: "Playfair Display", serif;
+  font-size: 30px;
+  margin-bottom: 6px;
+}
+
+.admin-stat span {
+  font-size: 12px;
+}
+
+/* Dashboard navigation */
+
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Report and history cards */
+
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-card {
+  border: 1px solid rgba(120, 100, 70, 0.4);
+  border-radius: 4px;
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+
+.admin-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-card h3 {
+  font-family: "Playfair Display", serif;
+  margin: 0;
+}
+
+.admin-meta {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.admin-report-count {
+  font-size: 12px;
+  border: 1px solid currentColor;
+  padding: 4px 8px;
+  border-radius: 3px;
+}
+
+.admin-comment {
+  background: rgba(120, 100, 70, 0.08);
+  border-left: 3px solid rgba(120, 100, 70, 0.5);
+  padding: 16px;
+  margin: 16px 0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+/* Individual reports */
+
+.admin-reasons {
+  margin-bottom: 18px;
+}
+
+.admin-reason {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(120, 100, 70, 0.2);
+}
+
+.admin-reason p {
+  margin: 0 0 4px;
+  white-space: pre-wrap;
+}
+
+.admin-reason small {
+  opacity: 0.7;
+}
+
+/* Moderation controls */
+
+.admin-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.admin-link {
+  font-size: 13px;
+  text-decoration: underline;
+  margin-right: auto;
+}
+
+#admin .admin-danger {
+  color: #a83232;
+  border-color: #a83232;
+}
+
+#admin .admin-danger:hover:not(:disabled) {
+  background: #a83232;
+  color: white;
+}
+
+.admin-action-label {
+  font-size: 12px;
+}
+
+.admin-action-label.deleted {
+  color: #a83232;
+}
+
+.admin-action-label.dismissed {
+  color: #39734c;
+}
+
+/* Dashboard messages */
+
+.admin-empty {
+  text-align: center;
+  padding: 40px 16px;
+  border: 1px dashed rgba(120, 100, 70, 0.4);
+}
+
+.admin-error {
+  color: #a83232;
+  margin: 12px 0;
+}
+
+.admin-status {
+  color: #39734c;
+  margin: 12px 0;
+}
+
+/* Responsive dashboard */
+
+@media (max-width: 650px) {
+  .admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-card {
+    padding: 14px;
+  }
+
+  .admin-toolbar {
+    align-items: flex-start;
+  }
+}
+
+/* Comment reporting modal */
+
+.report-reason {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 120px;
+  padding: 12px;
+  margin-top: 8px;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+  color: inherit;
+  background: transparent;
+  border: 1px solid rgba(120, 100, 70, 0.5);
+  border-radius: 4px;
+}
+
+.report-reason:focus {
+  outline: 1px solid currentColor;
+}
+
+.cbox form label {
+  display: block;
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+.cbox form .wide {
+  margin-top: 8px;
+}
