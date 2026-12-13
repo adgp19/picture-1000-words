@@ -8,7 +8,7 @@ umask 077
 : "${BACKUP_GPG_FINGERPRINT:?Missing trusted key fingerprint}"
 : "${BACKUP_OUTPUT_DIR:?Missing private output directory}"
 [[ "$BACKUP_GPG_FINGERPRINT" =~ ^[A-Fa-f0-9]{40}$ ]] || exit 1
-for cmd in supabase gpg sha256sum tar mktemp; do
+for cmd in supabase psql gpg sha256sum tar mktemp; do
   command -v "$cmd" >/dev/null || exit 1
 done
 [[ -d "$BACKUP_OUTPUT_DIR" && ! -L "$BACKUP_OUTPUT_DIR" ]] || exit 1
@@ -37,16 +37,35 @@ dump() {
 dump --role-only -f "$work/sql/roles.sql"
 dump -f "$work/sql/schema.sql"
 dump --data-only --use-copy -f "$work/sql/data.sql"
-for f in roles schema data; do
+dump --schema supabase_migrations -f "$work/sql/history_schema.sql"
+dump --schema supabase_migrations --data-only --use-copy -f "$work/sql/history_data.sql"
+# Capture managed-schema custom triggers and cron definitions for reviewed restoration.
+if ! PGOPTIONS='-c default_transaction_read_only=on -c search_path=pg_catalog' psql -X -qAt -v ON_ERROR_STOP=1 --dbname "$BACKUP_DB_URL" >"$work/sql/supplemental.sql" 2>"$work/supplemental.log" <<'SQL'
+SELECT '-- Review before restoring; do not execute against production.';
+SELECT pg_get_triggerdef(oid) || ';'
+FROM pg_trigger
+WHERE tgrelid = 'auth.users'::regclass AND NOT tgisinternal
+ORDER BY tgname;
+SELECT format('SELECT cron.schedule(%L, %L, %L);', jobname, schedule, command)
+FROM cron.job WHERE jobname = 'cleanup-comment-rate-events' AND active;
+SQL
+then
+  echo 'Supplemental export failed.' >&2
+  exit 1
+fi
+for expected in cleanup_deleted_account on_auth_user_created cleanup-comment-rate-events; do
+  grep -Fq "$expected" "$work/sql/supplemental.sql" || exit 1
+done
+for f in roles schema data history_schema history_data supplemental; do
   test -s "$work/sql/$f.sql"
 done
 (
   cd "$work/sql"
-  sha256sum roles.sql schema.sql data.sql > SHA256SUMS
+  sha256sum roles.sql schema.sql data.sql history_schema.sql history_data.sql supplemental.sql > SHA256SUMS
   sha256sum -c SHA256SUMS >/dev/null
 )
 name="database-candidate-$(date -u +%Y%m%dT%H%M%SZ)-${work##*.}.tar.gz.gpg"
-tar -C "$work/sql" -czf - roles.sql schema.sql data.sql SHA256SUMS |
+tar -C "$work/sql" -czf - roles.sql schema.sql data.sql history_schema.sql history_data.sql supplemental.sql SHA256SUMS |
   gpg --batch --yes --trust-model always --recipient "$BACKUP_GPG_FINGERPRINT" --encrypt --output "$work/$name"
 test -s "$work/$name"
 (
@@ -55,4 +74,4 @@ test -s "$work/$name"
   sha256sum -c "$name.sha256" >/dev/null
 )
 cp -- "$work/$name" "$work/$name.sha256" "$BACKUP_OUTPUT_DIR/"
-echo 'Encrypted candidate created. Supplemental SQL and isolated restore verification remain required.'
+echo 'Encrypted candidate created. Review supplemental SQL and verify isolated restoration before relying on this archive.'
