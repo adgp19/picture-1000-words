@@ -7,7 +7,7 @@ export default function LegalPage() {
   return (
     <section className="legal-page">
       <h1>Privacy Policy</h1>
-<p className="updated">Last updated: December 11, 2026</p>
+<p className="updated">Last updated: December 12, 2026</p>
 
 <p>This policy explains what information <strong>A Picture Is Worth 1000 Words</strong> (“the site”, “we”) collects when you visit <a href="https://pictureonethousandwords.com">pictureonethousandwords.com</a> or create an account, how we use it, and the choices you have. The site is run by an individual, who can be reached at <a href="mailto:support@pictureonethousandwords.com">support@pictureonethousandwords.com</a>.</p>
 
@@ -16,9 +16,9 @@ export default function LegalPage() {
 
 <h2>2. Information we collect if you create an account</h2>
 <ul>
-<li><strong>Sign-in information.</strong> If you sign in with Google, we receive your Google account email address. Google also shares your name and profile picture with our sign-in provider, but we do not display or use them. If you sign up with email, we receive your email address and your password is handled by our sign-in provider; we never see it in readable form.</li>
+<li><strong>Sign-in information.</strong> If you sign in with Google, we receive your Google account email address. Google also shares your name and profile picture with our sign-in provider, but we do not display or use them. Google sign-in is currently the available account sign-in method.</li>
 <li><strong>Display name.</strong> New accounts get a neutral name such as “Reader 1a2b3”. You can change it to something else. This is the only name shown to other readers.</li>
-<li><strong>Your activity.</strong> The stories you like, the ratings you give, and the comments you write.</li>
+<li><strong>Your activity.</strong> The stories you like, the ratings you give, the comments you write, and any comment reports you submit. We also keep moderation records and short-lived comment rate-limit records to help prevent abuse.</li>
 </ul>
 
 <h2>3. What is public and what is private</h2>
@@ -34,12 +34,12 @@ export default function LegalPage() {
 <ul>
 <li><strong>Supabase</strong> provides our database and sign-in system, where account information, likes, ratings and comments are stored.</li>
 <li><strong>Google</strong> provides Sign in with Google, the Google Translate tool used by the “Read in” menu, and Google Fonts for the site’s typefaces. When your browser loads these, Google may receive your IP address and basic browser information, as described in Google’s privacy policy.</li>
-<li><strong>GitHub Pages</strong> hosts the site and may keep ordinary server logs.</li>
+<li><strong>Vercel</strong> hosts the Next.js version of the site. GitHub Pages hosts the legacy version during the migration. Hosting providers may process IP addresses, request information and ordinary server logs to deliver and secure the site.</li>
 <li><strong>Cloudflare</strong> provides our domain name service and forwards email sent to our support address.</li>
 </ul>
 
 <h2>6. Cookies and browser storage</h2>
-<p>The site uses a small amount of browser storage only for things you ask for: a language cookie when you choose a language in the “Read in” menu, and a sign-in session so you stay signed in. We do not use advertising or tracking cookies.</p>
+<p>The site uses a small amount of browser storage only for things you ask for: a language cookie when you choose a language in the “Read in” menu, a sign-in session so you stay signed in, and a temporary return-path cookie to bring you back after signing in. We do not use advertising or tracking cookies.</p>
 
 <h2>7. Google user data</h2>
 <p>When you sign in with Google, the site asks only for your basic profile information and email address, and uses it only to sign you in and create your account. We do not share it with anyone else except the service providers listed above that operate the sign-in system. The site’s use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
