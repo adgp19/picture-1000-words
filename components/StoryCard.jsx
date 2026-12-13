@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import SiteLink from "@/components/SiteLink";
 
 import {
@@ -52,11 +53,15 @@ export default function StoryCard({
       dir={direction}
       data-idx={getStoryNumber(entry) - 1}
     >
-      <img
-        src={imagePath(entry)}
-        alt={entry.alt || entry.title}
-        loading="lazy"
-      />
+      <span className="card-photo">
+        <Image
+          src={imagePath(entry)}
+          alt={entry.alt || entry.title}
+          fill
+          sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
+          loading="lazy"
+        />
+      </span>
 
       <small>
         {t("card.number", {

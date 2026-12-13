@@ -6,6 +6,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 export default function SiteLink({
   href,
   children,
+  prefetch,
   ...props
 }) {
   const { language } = useLanguage();
@@ -19,7 +20,7 @@ export default function SiteLink({
   }
 
   return (
-    <Link href={href} {...props}>
+    <Link href={href} prefetch={prefetch} {...props}>
       {children}
     </Link>
   );
