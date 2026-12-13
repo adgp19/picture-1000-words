@@ -23,7 +23,7 @@ button.linkbtn:hover:not(:disabled){background:none;color:var(--brass)}
 button.react{padding:8px 16px}
 button.react.on{background:var(--accent);color:var(--bg)}
 .stars{display:inline-flex;align-items:center}
-button.starbtn{background:none;border:0;padding:0 2px;font-size:1.7rem;line-height:1;color:var(--line);letter-spacing:0}
+button.starbtn{background:none;border:0;padding:0 2px;min-width:44px;min-height:44px;font-size:1.7rem;line-height:1;color:var(--line);letter-spacing:0}
 button.starbtn.on{color:var(--accent)}
 button.starbtn:hover:not(:disabled){background:none;color:var(--accent)}
 .rx-note{color:var(--muted);font-size:.85rem;margin:6px 0 0}
@@ -579,7 +579,7 @@ button.starbtn:hover:not(:disabled){background:none;color:var(--accent)}
   }
 }
 
-#reactions .rx-actions > span {
+#reactions .rx-actions > .rating-controls {
   flex: 0 1 auto;
   min-width: 0;
   max-width: 100%;

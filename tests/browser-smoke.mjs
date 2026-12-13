@@ -110,6 +110,10 @@ try {
   await visit("/stories/the-lights");
   const trigger = page.locator("#rx-actions button.react");
   await trigger.waitFor();
+  for (const star of await page.locator("button.starbtn").all()) {
+    const bounds = await star.boundingBox();
+    assert.ok(bounds && bounds.width >= 44 && bounds.height >= 44, "Rating touch target must be at least 44px");
+  }
   await trigger.focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog");

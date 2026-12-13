@@ -317,7 +317,7 @@ function ReactionContent({ slug, user, supabase }) {
             </span>
           </button>
 
-          <span>
+          <div className="rating-controls">
             <span
               className="stars"
               role="group"
@@ -366,7 +366,7 @@ function ReactionContent({ slug, user, supabase }) {
                   })
                 : t("card.noRatings")}
             </div>
-          </span>
+          </div>
         </div>
       )}
 
