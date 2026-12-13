@@ -292,3 +292,86 @@ button.starbtn:hover:not(:disabled){background:none;color:var(--accent)}
 .cbox form .wide {
   margin-top: 8px;
 }
+
+/* Gallery search, filtering and sorting */
+
+.gallery-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 20px 0 28px;
+  padding: 16px 0;
+  border-top: 1px solid rgba(120, 100, 70, 0.25);
+  border-bottom: 1px solid rgba(120, 100, 70, 0.25);
+}
+
+.gallery-search {
+  flex: 2 1 220px;
+  min-width: 0;
+}
+
+.gallery-control {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.gallery-toolbar label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.gallery-toolbar input,
+.gallery-toolbar select,
+.gallery-clear {
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid rgba(120, 100, 70, 0.5);
+  border-radius: 3px;
+}
+
+.gallery-toolbar input,
+.gallery-toolbar select {
+  width: 100%;
+}
+
+.gallery-toolbar select,
+.gallery-clear {
+  cursor: pointer;
+}
+
+.gallery-toolbar input:focus,
+.gallery-toolbar select:focus,
+.gallery-clear:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+
+.gallery-clear:hover:not(:disabled) {
+  background: rgba(120, 100, 70, 0.1);
+}
+
+.gallery-clear:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (max-width: 650px) {
+  .gallery-search {
+    flex: 1 1 100%;
+  }
+
+  .gallery-control {
+    flex: 1 1 40%;
+  }
+
+  .gallery-clear {
+    width: 100%;
+  }
+}
