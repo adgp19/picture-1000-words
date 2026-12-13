@@ -2,6 +2,8 @@ name: Development checks
 on:
   push:
     branches: [users-test]
+  pull_request:
+    branches: [users-test]
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    if: github.ref == 'refs/heads/users-test'
+    if: github.ref == 'refs/heads/users-test' || (github.event_name == 'pull_request' && github.base_ref == 'users-test')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
