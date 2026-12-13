@@ -21,10 +21,8 @@ gpg --batch --list-keys "$BACKUP_GPG_FINGERPRINT" >/dev/null 2>&1
 help=$(supabase db dump --help)
 if grep -q -- '--db-url' <<< "$help"; then
   target=(--db-url "$BACKUP_DB_URL")
-elif grep -q -- '--remote' <<< "$help"; then
-  # Do not guess whether --remote accepts a URI.
-  echo 'Unsupported CLI connection syntax; review installed version.' >&2
-  exit 1
+elif grep -Fq -- '--remote=<ref|branch|url>' <<< "$help"; then
+  target=("--remote=$BACKUP_DB_URL")
 else
   exit 1
 fi
