@@ -1,4 +1,5 @@
 export const metadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms of Service | A Picture Is Worth 1000 Words",
 };
 

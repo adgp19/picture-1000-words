@@ -27,12 +27,16 @@ export async function generateMetadata({ params }) {
   return {
     title: `${entry.title} | A Picture Is Worth 1000 Words`,
     description: `${entry.title}, a story by ${entry.author}.`,
+    alternates: { canonical: `/stories/${entry.file}` },
+    twitter: { card: "summary_large_image", title: entry.title, description: `A story by ${entry.author}.`, images: [`/${entry.image}`] },
     authors: [{ name: entry.author }],
     openGraph: {
       title: entry.title,
       description: `A story by ${entry.author}.`,
       images: [`/${entry.image}`],
       type: "article",
+      siteName: "A Picture Is Worth 1000 Words",
+      url: `/stories/${entry.file}`,
     },
   };
 }
