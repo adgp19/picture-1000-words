@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
+import { ENTRIES } from "../lib/stories.js";
+
+const slugs = ENTRIES.map(entry => entry.file);
+const legacySlugs = ["the-lights","now-boarding","sunset-by-the-sea","room-537","weeping-angel","the-arrival","ashes-to-ashes","black-chariot","can-you-see-the-light","the-bison","nothing-but-the-truth"];
+assert.deepEqual(slugs.slice(0, legacySlugs.length), legacySlugs, "Preserve historical story numbering");
 
 const base = "http://127.0.0.1:3000";
 const browser = await chromium.launch();
@@ -51,21 +56,28 @@ try {
   page.on("request", recordTextRequest);
   await visit("/gallery");
   await page.locator("#gsearch").waitFor();
-  const counts = await page.locator("#grid-fiction .card small").allTextContents();
-  assert.equal(counts.length, 11);
-  assert.equal(await page.locator('#grid-fiction a.card[href^="/stories/"]').count(), 11);
+  const cards = page.locator('#grid-fiction a.card, #grid-nonfiction a.card');
+  const counts = await cards.locator("small").allTextContents();
+  assert.equal(counts.length, ENTRIES.length);
+  assert.equal(await cards.count(), ENTRIES.length);
+  const hrefs = await cards.evaluateAll(elements => elements.map(el => el.getAttribute("href")));
+  assert.deepEqual(hrefs.sort(), slugs.map(slug => "/stories/" + slug).sort());
+  for (const category of ["fiction", "nonfiction"]) {
+    assert.equal(await page.locator("#grid-" + category + " a.card").count(), ENTRIES.filter(entry => entry.category === category).length);
+  }
   assert.ok(counts.every(text => /\bWords:\s*[1-9][\d,]*\b/i.test(text)), JSON.stringify(counts));
-  for (const thumbnail of await page.locator("#grid-fiction .card img").all()) {
+  for (const thumbnail of await cards.locator("img").all()) {
     await thumbnail.scrollIntoViewIfNeeded();
     assert.ok(await thumbnail.evaluate(async img => { await img.decode(); return img.naturalWidth > 0 && new URL(img.currentSrc).pathname === "/_next/image"; }), "Gallery thumbnail must load through image optimization");
   }
   await page.locator("#gsearch").fill("the bison");
-  await page.locator("#count").filter({ hasText: "1 of 11 stories" }).waitFor();
+  await page.locator('a.card[href="/stories/the-bison"]').waitFor();
+  await page.locator("#count").filter({ hasText: new RegExp(`\\d+ of ${ENTRIES.length} stories`) }).waitFor();
+  assert.ok(await cards.count() < ENTRIES.length, "Search should filter the catalog");
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await page.locator("#count").filter({ hasText: "Stories so far: 11" }).waitFor();
+  await page.locator("#count").filter({ hasText: `Stories so far: ${ENTRIES.length}` }).waitFor();
   assert.deepEqual(textRequests, [], "Gallery should not fetch original story text");
   page.off("request", recordTextRequest);
-  const slugs = ["the-lights","now-boarding","sunset-by-the-sea","room-537","weeping-angel","the-arrival","ashes-to-ashes","black-chariot","can-you-see-the-light","the-bison","nothing-but-the-truth"];
   const origin = "https://www.pictureonethousandwords.com";
   const publicPaths = ["/", "/gallery", "/privacy", "/terms", ...slugs.map(slug => "/stories/" + slug)];
   const sitemap = await context.request.get(base + "/sitemap.xml");
