@@ -153,7 +153,7 @@ try {
     await page.locator("#gsearch").waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Gallery overflow at " + width);
   }
-  // Establish an accessibility baseline before making violations blocking.
+  // Prevent regressions against the verified zero-violation baseline.
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const path of ["/", "/gallery", "/stories/the-lights", "/privacy", "/terms", "/profile", "/admin"]) {
     await visit(path);
@@ -164,6 +164,7 @@ try {
     console.log("ACCESSIBILITY BASELINE", path, JSON.stringify(results.violations.map(({ id, impact, nodes }) => ({
       id, impact, targets: nodes.map(node => node.target),
     }))));
+    assert.equal(results.violations.length, 0, `Accessibility violations: ${path}`);
   }
   assert.deepEqual(errors, []);
   console.log("PASS browser smoke suite");
