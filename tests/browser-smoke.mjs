@@ -21,6 +21,19 @@ async function visit(path) {
   assert.ok(response?.ok(), path);
 }
 try {
+  for (const path of ["/", "/gallery", "/stories/the-lights", "/profile", "/admin", "/auth/callback"]) {
+    const response = await context.request.get(base + path, { maxRedirects: 0 });
+    assert.equal(response.status(), path === "/auth/callback" ? 307 : 200, path);
+    const headers = response.headers();
+    assert.equal(headers["x-content-type-options"], "nosniff", path);
+    assert.equal(headers["x-frame-options"], "DENY", path);
+    assert.equal(headers["referrer-policy"], "strict-origin-when-cross-origin", path);
+    assert.equal(headers["permissions-policy"], "camera=(), microphone=(), geolocation=()", path);
+    assert.match(headers["content-security-policy-report-only"] ?? "", /frame-ancestors 'none'/, path);
+    assert.match(headers["content-security-policy-report-only"] ?? "", /object-src 'none'/, path);
+    assert.equal(headers["x-powered-by"], undefined, path);
+    console.log("PASS security headers:", path);
+  }
   await visit("/");
   await page.locator("#nav-gallery").click();
   await page.waitForURL(base + "/gallery");
