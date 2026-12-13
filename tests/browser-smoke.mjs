@@ -53,6 +53,7 @@ try {
   await page.locator("#gsearch").waitFor();
   const counts = await page.locator("#grid-fiction .card small").allTextContents();
   assert.equal(counts.length, 11);
+  assert.equal(await page.locator('#grid-fiction a.card[href^="/stories/"]').count(), 11);
   assert.ok(counts.every(text => /\b[1-9][\d,]* words\b/i.test(text)), JSON.stringify(counts));
   await page.locator("#gsearch").fill("the bison");
   await page.locator("#count").filter({ hasText: "1 of 11 stories" }).waitFor();

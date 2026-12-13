@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import SiteLink from "@/components/SiteLink";
 
 import {
   imagePath,
@@ -9,7 +9,6 @@ import {
 
 import { useStoryTranslation } from "@/contexts/useStoryTranslation";
 import { useTranslation } from "@/contexts/useTranslation";
-import { navigateTo } from "@/lib/navigation";
 
 export default function StoryCard({
   entry,
@@ -19,7 +18,6 @@ export default function StoryCard({
   statsLoading = false,
   statsError = "",
 }) {
-  const router = useRouter();
   const translation = useStoryTranslation(entry);
 
   const {
@@ -45,20 +43,14 @@ export default function StoryCard({
   );
 
   return (
-    <button
-      type="button"
+    <SiteLink
+      href={`/stories/${entry.file}`}
+      prefetch={false}
       className="card notranslate"
       translate="no"
       lang={language}
       dir={direction}
       data-idx={getStoryNumber(entry) - 1}
-      onClick={() => {
-        navigateTo(
-          router,
-          `/stories/${entry.file}`,
-          language
-        );
-      }}
     >
       <img
         src={imagePath(entry)}
@@ -119,6 +111,6 @@ export default function StoryCard({
           </>
         )}
       </div>
-    </button>
+    </SiteLink>
   );
 }
