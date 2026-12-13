@@ -62,6 +62,20 @@ jobs:
           grep -Fq on_auth_user_created "$tmp/decoded/supplemental.sql"
           grep -Fq cleanup_deleted_account "$tmp/decoded/supplemental.sql"
           grep -Fq cleanup-comment-rate-events "$tmp/decoded/supplemental.sql"
+          # Destroy the source before starting a fresh recovery target.
+          npx --yes supabase@3.6.0 stop --workdir "$RUNNER_TEMP/backup-integration" --no-backup
+          npx --yes supabase@3.6.0 start --workdir "$RUNNER_TEMP/backup-integration" --exclude realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > "$tmp/recovery-start.log" 2>&1
+          db="$BACKUP_DB_URL"
+          test "$(psql -X -At -v ON_ERROR_STOP=1 "$db" -c "SELECT to_regclass('public.backup_fixture') IS NULL")" = t
+          psql -X -v ON_ERROR_STOP=1 "$db" --single-transaction -f "$tmp/decoded/roles.sql" -f "$tmp/decoded/schema.sql" -c 'SET session_replication_role = replica;' -f "$tmp/decoded/data.sql"
+          psql -X -v ON_ERROR_STOP=1 "$db" --single-transaction -f "$tmp/decoded/history_schema.sql" -f "$tmp/decoded/history_data.sql"
+          psql -X -v ON_ERROR_STOP=1 "$db" -c 'CREATE EXTENSION IF NOT EXISTS pg_cron'
+          psql -X -v ON_ERROR_STOP=1 "$db" --single-transaction -f "$tmp/decoded/supplemental.sql"
+          test "$(psql -X -At -v ON_ERROR_STOP=1 "$db" -c "SELECT marker FROM public.backup_fixture WHERE id=1")" = synthetic-backup-marker
+          test "$(psql -X -At -v ON_ERROR_STOP=1 "$db" -c "SELECT count(*) FROM supabase_migrations.schema_migrations WHERE version='202612130001'")" = 1
+          test "$(psql -X -At -v ON_ERROR_STOP=1 "$db" -c "SELECT count(*) FROM pg_trigger WHERE tgrelid='auth.users'::regclass AND tgname IN ('on_auth_user_created','cleanup_deleted_account')")" = 2
+          test "$(psql -X -At -v ON_ERROR_STOP=1 "$db" -c "SELECT count(*) FROM cron.job WHERE jobname='cleanup-comment-rate-events' AND active")" = 1
+          echo 'Disposable recovery verified'
       - name: Stop isolated database
         if: always()
         run: npx --yes supabase@3.6.0 stop --workdir "$RUNNER_TEMP/backup-integration" --no-backup
