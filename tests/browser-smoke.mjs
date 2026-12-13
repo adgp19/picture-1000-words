@@ -55,6 +55,10 @@ try {
   assert.equal(counts.length, 11);
   assert.equal(await page.locator('#grid-fiction a.card[href^="/stories/"]').count(), 11);
   assert.ok(counts.every(text => /\bWords:\s*[1-9][\d,]*\b/i.test(text)), JSON.stringify(counts));
+  for (const thumbnail of await page.locator("#grid-fiction .card img").all()) {
+    await thumbnail.scrollIntoViewIfNeeded();
+    assert.ok(await thumbnail.evaluate(async img => { await img.decode(); return img.naturalWidth > 0 && new URL(img.currentSrc).pathname === "/_next/image"; }), "Gallery thumbnail must load through image optimization");
+  }
   await page.locator("#gsearch").fill("the bison");
   await page.locator("#count").filter({ hasText: "1 of 11 stories" }).waitFor();
   await page.getByRole("button", { name: "Clear filters" }).click();
@@ -105,11 +109,13 @@ try {
     await page.locator("#story p").first().waitFor();
     assert.ok((await page.locator("#story").innerText()).length > 100, slug);
     assert.ok(await page.locator("#pic").evaluate(img => img.complete && img.naturalWidth > 0).catch(() => false) || await page.locator("#pic").evaluate(img => img.decode().then(() => true)), slug);
+    assert.ok(await page.locator("#pic").evaluate(img => new URL(img.currentSrc).pathname === "/_next/image" && img.width > 0 && img.height > 0), slug);
     console.log("PASS story:", slug);
   }
   await visit("/stories/the-lights");
   const trigger = page.locator("#rx-actions button.react");
   await trigger.waitFor();
+  assert.equal(await page.locator("button.starbtn").count(), 5);
   for (const star of await page.locator("button.starbtn").all()) {
     const bounds = await star.boundingBox();
     assert.ok(bounds && bounds.width >= 44 && bounds.height >= 44, "Rating touch target must be at least 44px");
@@ -156,6 +162,9 @@ try {
     await visit("/gallery");
     await page.locator("#gsearch").waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Gallery overflow at " + width);
+    await visit("/stories/the-lights");
+    await page.locator("#rx-actions button.react").waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Story overflow at " + width);
   }
   // Prevent regressions against the verified zero-violation baseline.
   await page.setViewportSize({ width: 1440, height: 900 });
