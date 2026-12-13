@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
 
 const base = "http://127.0.0.1:3000";
 const browser = await chromium.launch();
@@ -138,6 +139,18 @@ try {
     await visit("/gallery");
     await page.locator("#gsearch").waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Gallery overflow at " + width);
+  }
+  // Establish an accessibility baseline before making violations blocking.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ["/", "/gallery", "/stories/the-lights", "/privacy", "/terms", "/profile", "/admin"]) {
+    await visit(path);
+    await page.locator("#lang").waitFor();
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    console.log("ACCESSIBILITY BASELINE", path, JSON.stringify(results.violations.map(({ id, impact, nodes }) => ({
+      id, impact, targets: nodes.map(node => node.target),
+    }))));
   }
   assert.deepEqual(errors, []);
   console.log("PASS browser smoke suite");
