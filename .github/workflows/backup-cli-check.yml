@@ -1,0 +1,26 @@
+name: Backup CLI compatibility
+on:
+  push:
+    branches: [users-test]
+    paths: ['.github/workflows/backup-cli-check.yml', 'scripts/backup-database.sh']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+      - name: Inspect pinned CLI
+        run: |
+          npx --yes supabase@3.6.0 --version
+          npx --yes supabase@3.6.0 db dump --help
+          command -v psql
+          command -v gpg
+          docker version
