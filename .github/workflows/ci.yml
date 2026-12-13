@@ -28,7 +28,5 @@ jobs:
       - run: npm ci
       - run: npm run validate:i18n
       - run: npm run lint
-        continue-on-error: true
       - run: npm audit --audit-level=high
-        continue-on-error: true
       - run: npm run build
