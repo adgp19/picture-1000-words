@@ -82,6 +82,37 @@ Vercel builds the Next.js app. Configure the two public Supabase environment var
 
 Legacy root HTML and duplicate assets have been removed. Next.js content belongs under `public/` and `app/`. Preserve legacy URL redirects and the public Google verification file. The `backup/pre-vercel-cutover` branch preserves the pre-migration website; use a previous successful Vercel deployment for application rollback. Database migrations require a separate rollback review. Keep encrypted database backups outside the repository and verify them before significant database changes.
 
+## Database operations and recovery
+
+### Routine schedule
+
+- Weekly: create an encrypted database backup, verify the decrypted SQL checksums, download it to independent storage and compare the encrypted archive SHA-256. Review database advisors, dependency alerts and production logs.
+- Before significant database changes: take an additional verified backup and review the migration and recovery plan.
+- Monthly: review database size, table growth, query performance, scheduled jobs and backup retention. Aim to retain four weekly and three monthly encrypted copies, plus the pre-cutover archive while needed. Do not delete the last known recoverable copy.
+- Quarterly: test recovery in a disposable isolated environment; never restore a test backup into production.
+
+### Backup and recovery
+
+The operator's local backup script is `$HOME/bin/backup-supabase.sh` in Codespaces, outside the repository. It uses Supabase CLI 3.6.0 and Docker, prompts for the connection URI and encryption passphrase, and exports roles, schema, data and migration history. The current CLI uses --remote for the dump target; check --help before changing versions. Review the supplemental SQL against the live auth.users profile-creation trigger and hourly rate-limit cleanup job before each backup. Do not store credentials in Git, command history or shared logs.
+
+Backups include sensitive reader data. Keep plaintext directories private (0700), files private (0600), and encrypt archives with GPG AES256. Keep the passphrase separately in secure storage. Verify all six SQL files against SHA256SUMS after decryption, then compare the downloaded encrypted archive hash with the source. Remove only the corresponding temporary plaintext files after independent verification. Ordinary file deletion is not guaranteed secure erasure. Codespaces storage is not a durable independent backup location.
+
+The December 13, 2026 weekly archive was encrypted, downloaded and checksum-verified by the operator. The reusable script passed syntax and permission checks; its first full execution is pending. The older pre-cutover plaintext directory still requires review and cleanup.
+
+For a recovery drill, initialize an unlinked local Supabase environment outside the repository, match the production PostgreSQL major version (17), restrict network exposure and decrypt into a private temporary directory. Verify checksums, inspect the SQL and managed-schema compatibility, restore roles/schema/data and migration history with stop-on-error behavior, and reconcile supplemental trigger and cron definitions without duplicating existing objects. Validate record counts, constraints, sequences, RLS, grants, functions and authentication/moderation behavior before removing the disposable database, volumes and plaintext files. Consult the current Supabase backup/restore documentation for exact commands: https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore. A complete isolated restoration has not yet been performed. Separate logical dumps are not a guaranteed single consistent snapshot; storage objects, OAuth configuration and hosted project settings require separate recovery planning.
+
+### Security and performance
+
+Review Supabase advisors and aggregate table statistics weekly. All eight application tables had RLS enabled on December 13, 2026. The six remaining advisor warning instances cover public/authenticated execution of story_stats, authenticated execution of is_admin and the two moderation RPCs, and disabled leaked-password protection. Privileged functions are intentional for current functionality; review authorization checks and grants before changing them. Verify password-provider settings before treating password protection as irrelevant. Do not dismiss new findings automatically.
+
+The hourly cleanup-comment-rate-events job deletes private.comment_rate_events older than 24 hours. Check cron.job and cron.job_run_details for active scheduling and failures, and count expired events without exposing reader identifiers. The December 13 review found 19 successful recorded runs in the preceding 24 hours and zero expired events. Application tables occupied 384 KiB; no performance or health warnings were returned. Avoid manual vacuum or speculative index changes without evidence.
+
+### Production monitoring and incident response
+
+Review Vercel deployment readiness, production commit, domain assignments and recent runtime errors after each release and weekly. Log retention and coverage are limited; empty logs do not prove availability. Check the homepage, gallery, story reader, Google sign-in, reader actions and admin moderation on the actual production site. For incidents, record the affected deployment, symptoms and time; inspect logs without sharing personal data or secrets. Roll back the application to a known-good Vercel deployment when appropriate, but assess database compatibility separately. Never blindly restore production data over newer reader activity.
+
+Review Search Console sitemap processing, indexing and crawl errors weekly. Preview noindex behavior is intentional. Production indexing is controlled by search engines and cannot be guaranteed. Continuous monitoring, first Dependabot job/PR verification, and the final live browser checks remain outstanding.
+
 ## Credits and contact
 
 Stories and photographs are credited on each story page. Rights remain with their respective owners.
