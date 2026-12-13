@@ -1,0 +1,49 @@
+name: Account integration
+on:
+  push:
+    branches: [users-test]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Start disposable Supabase
+        run: |
+          mkdir -p "$RUNNER_TEMP/account-deletion-test"
+          npx --yes supabase@3.6.0 init --workdir "$RUNNER_TEMP/account-deletion-test"
+          npx --yes supabase@3.6.0 start --workdir "$RUNNER_TEMP/account-deletion-test" --exclude realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > "$RUNNER_TEMP/local-start.log" 2>&1
+          key=$(grep -oE 'sb_publishable_[A-Za-z0-9_-]+' "$RUNNER_TEMP/local-start.log" | head -1)
+          secret=$(grep -oE 'sb_secret_[A-Za-z0-9_-]+' "$RUNNER_TEMP/local-start.log" | head -1)
+          test -n "$key" && test -n "$secret"
+          echo "::add-mask::$key"
+          echo "::add-mask::$secret"
+          printf '%s\n' "LOCAL_TEST_PUBLISHABLE_KEY=$key" "LOCAL_TEST_SECRET=$secret" "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321" "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$key" "SUPABASE_SERVICE_ROLE_KEY=$secret" "ACCOUNT_DELETION_ENABLED=true" >> "$GITHUB_ENV"
+          rm "$RUNNER_TEMP/local-start.log"
+      - name: Restore fixture and apply actual migrations
+        run: |
+          for file in tests/fixtures/account-schema.sql docs/database/unique-display-names.sql docs/database/account-deletion.sql; do
+            docker exec -i supabase_db_account-deletion-test psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$file"
+          done
+          docker exec supabase_db_account-deletion-test psql -U postgres -d postgres -c "NOTIFY pgrst, 'reload schema';"
+      - name: Run account integration
+        run: |
+          npm run dev -- --hostname 127.0.0.1 --port 3001 > "$RUNNER_TEMP/next.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3001/ >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:3001/ >/dev/null
+          node tests/account-local-integration.mjs
+      - name: Cleanup
+        if: always()
+        run: npx --yes supabase@3.6.0 stop --workdir "$RUNNER_TEMP/account-deletion-test" --no-backup
