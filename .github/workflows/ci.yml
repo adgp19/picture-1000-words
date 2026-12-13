@@ -18,10 +18,10 @@ jobs:
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '24'
           cache: npm
@@ -38,8 +38,11 @@ jobs:
       - run: npm run build
       - name: Install browser test tooling
         run: |
-          npm install --no-save --package-lock=false playwright@1.58.2 @axe-core/playwright@4.10.2 lighthouse@12.8.2
-          npx playwright install --with-deps chromium
+          npm install --save-dev --save-exact playwright@1.66.0 @axe-core/playwright@4.10.2 lighthouse@13.8.0
+      - name: Audit browser test tooling
+        run: npm audit --audit-level=high
+      - name: Install Chromium
+        run: npx --no-install playwright install --with-deps chromium
       - name: Browser regression checks
         run: |
           npm run start -- --hostname 127.0.0.1 > /tmp/next-ci.log 2>&1 &
@@ -61,7 +64,7 @@ jobs:
           node --input-type=module -e 'import fs from "node:fs"; for (const file of fs.readdirSync("lighthouse-results")) { const r=JSON.parse(fs.readFileSync("lighthouse-results/"+file)); console.log("LIGHTHOUSE",file,JSON.stringify(Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score])))); }'
           node --input-type=module -e 'import fs from "node:fs"; for (const file of fs.readdirSync("lighthouse-results")) { const r=JSON.parse(fs.readFileSync("lighthouse-results/"+file)); for (const [id,a] of Object.entries(r.audits)) if (a.score !== null && a.score < 1 && ["numeric","binary","metricSavings","opportunity"].includes(a.scoreDisplayMode)) console.log("LH DETAIL",file,id,a.score,a.displayValue ?? "",JSON.stringify((a.details?.items ?? []).slice(0,3).map(x=>({node:x.node?.selector,url:x.url,wastedMs:x.wastedMs,wastedBytes:x.wastedBytes})))); }'
           node --input-type=module -e 'import fs from "node:fs"; for (const file of fs.readdirSync("lighthouse-results")) { const r=JSON.parse(fs.readFileSync("lighthouse-results/"+file)); for (const id of ["errors-in-console","inspector-issues","image-delivery-insight"]) { const a=r.audits[id]; if(a?.score !== null && a?.score < 1) console.log("LH INSPECT",file,id,JSON.stringify(a.details?.items ?? []).slice(0,12000)); } }'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: lighthouse-results
