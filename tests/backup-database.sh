@@ -14,7 +14,8 @@ export BACKUP_OUTPUT_DIR="$tmp/out"
 cat >"$tmp/bin/supabase" <<'MOCK'
 #!/usr/bin/env bash
 set -eu
-if [[ "$*" == *--help* ]]; then echo --db-url; exit 0; fi
+if [[ "$*" == *--help* ]]; then echo '  --remote=<ref|branch|url>'; exit 0; fi
+[[ "$3" == "--remote=$BACKUP_DB_URL" ]] || exit 8
 [[ "${FAIL_DUMP:-0}" == 0 ]] || exit 9
 while (($#)); do
   if [[ "$1" == -f ]]; then printf '%s\n' '-- synthetic SQL' > "$2"; exit 0; fi
