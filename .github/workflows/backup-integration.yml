@@ -1,0 +1,67 @@
+name: Backup database integration
+on:
+  push:
+    branches: [users-test]
+    paths: ['.github/workflows/backup-integration.yml', 'scripts/backup-database.sh']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+      - name: Start isolated database
+        run: |
+          mkdir -p "$RUNNER_TEMP/backup-integration"
+          npx --yes supabase@3.6.0 init --workdir "$RUNNER_TEMP/backup-integration"
+          npx --yes supabase@3.6.0 start --workdir "$RUNNER_TEMP/backup-integration" --exclude realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Create synthetic recovery fixture
+        run: |
+          psql -X -v ON_ERROR_STOP=1 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' <<'SQL'
+          CREATE EXTENSION IF NOT EXISTS pg_cron;
+          CREATE SCHEMA IF NOT EXISTS supabase_migrations;
+          CREATE TABLE IF NOT EXISTS supabase_migrations.schema_migrations (version text PRIMARY KEY);
+          INSERT INTO supabase_migrations.schema_migrations(version) VALUES ('202612130001') ON CONFLICT DO NOTHING;
+          CREATE TABLE public.backup_fixture (id integer PRIMARY KEY, marker text NOT NULL);
+          INSERT INTO public.backup_fixture VALUES (1, 'synthetic-backup-marker');
+          CREATE FUNCTION public.backup_fixture_trigger() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END; $$;
+          CREATE FUNCTION public.backup_fixture_delete() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN OLD; END; $$;
+          CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.backup_fixture_trigger();
+          CREATE TRIGGER cleanup_deleted_account BEFORE DELETE ON auth.users FOR EACH ROW EXECUTE FUNCTION public.backup_fixture_delete();
+          SELECT cron.schedule('cleanup-comment-rate-events', '0 * * * *', 'SELECT 1');
+          SQL
+      - name: Export and verify encrypted archive
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp=$(mktemp -d)
+          trap 'rm -rf -- "$tmp"' EXIT
+          mkdir -m 700 "$tmp/keys" "$tmp/bin" "$tmp/out" "$tmp/decoded"
+          printf '%s\n' '#!/usr/bin/env bash' 'exec npx --yes supabase@3.6.0 "$@"' > "$tmp/bin/supabase"
+          chmod 700 "$tmp/bin/supabase"
+          export PATH="$tmp/bin:$PATH"
+          export GNUPGHOME="$tmp/keys"
+          gpg --batch --passphrase '' --quick-generate-key 'Disposable Backup Integration' rsa2048 encr 1d
+          export BACKUP_GPG_FINGERPRINT=$(gpg --batch --with-colons --list-keys | awk -F: '$1=="fpr"{print $10;exit}')
+          export BACKUP_GPG_PUBLIC_KEY=$(gpg --armor --export "$BACKUP_GPG_FINGERPRINT")
+          export BACKUP_DB_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres'
+          export BACKUP_OUTPUT_DIR="$tmp/out"
+          bash scripts/backup-database.sh
+          (cd "$tmp/out"; sha256sum -c ./*.sha256)
+          gpg --batch --decrypt "$tmp/out/"*.gpg | tar -xz -C "$tmp/decoded"
+          (cd "$tmp/decoded"; sha256sum -c SHA256SUMS)
+          grep -Fq synthetic-backup-marker "$tmp/decoded/data.sql"
+          grep -Fq 202612130001 "$tmp/decoded/history_data.sql"
+          grep -Fq on_auth_user_created "$tmp/decoded/supplemental.sql"
+          grep -Fq cleanup_deleted_account "$tmp/decoded/supplemental.sql"
+          grep -Fq cleanup-comment-rate-events "$tmp/decoded/supplemental.sql"
+      - name: Stop isolated database
+        if: always()
+        run: npx --yes supabase@3.6.0 stop --workdir "$RUNNER_TEMP/backup-integration" --no-backup
