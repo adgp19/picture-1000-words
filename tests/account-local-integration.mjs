@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { createServerClient } from '@supabase/ssr';
 
 const url = 'http://127.0.0.1:54321';
-const origin = 'http://127.0.0.1:3001';
+const origin = 'http://localhost:3001';
 const key = process.env.LOCAL_TEST_PUBLISHABLE_KEY;
 const secret = process.env.LOCAL_TEST_SECRET;
 assert(key?.startsWith('sb_publishable_'));
@@ -34,7 +34,7 @@ async function rename(a, display_name) {
 }
 async function remove(a, expectedUserId, confirmation='DELETE') {
   const response = await fetch(origin + '/api/account/delete', {
-    method:'POST', headers: { origin, 'content-type':'application/json',
+    method:'POST', headers: { origin, 'sec-fetch-site':'same-origin', 'content-type':'application/json',
       cookie: [...a.cookies].map(([k,v]) => k+'='+encodeURIComponent(v)).join('; ') },
     body: JSON.stringify({confirmation,expectedUserId})
   });
