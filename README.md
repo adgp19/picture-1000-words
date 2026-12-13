@@ -62,7 +62,19 @@ npm run build
 npm run start
 ```
 
-GitHub Actions runs browser regression tests, axe accessibility checks and Lighthouse reports on `users-test`. CI uses placeholder Supabase configuration rather than production accounts. Real Google sign-in and authenticated functionality must also be checked on the preview.
+GitHub Actions runs browser regression tests, axe accessibility checks and Lighthouse reports on pushes to and pull requests targeting `users-test`. CI uses placeholder Supabase configuration rather than production accounts. Real Google sign-in and authenticated functionality must also be checked on the preview.
+
+## Dependency maintenance
+
+Use Node.js 24 and `npm ci` for reproducible installations. Commit package.json and package-lock.json together when changing dependencies. Playwright, axe and Lighthouse are locked development dependencies; CI installs Chromium separately. GitHub Actions are pinned to full upstream release commit SHAs with version comments.
+
+Dependabot is configured for weekly npm and GitHub Actions version updates targeting `users-test`, with limits of five and three open version-update pull requests respectively. GitHub reads the configuration from the default branch; verify activation after promotion to main. Security updates are separate and may target main. Do not automatically merge dependency updates.
+
+For each update, review release notes, direct and transitive peer requirements, manifest and lockfile changes, and security advisories. Run a clean npm ci, the verification commands above, and review CI and the Vercel preview before approving production. Do not bypass peer conflicts with --force or --legacy-peer-deps. Review major upgrades separately. For action updates, verify the full SHA against the official upstream release.
+
+ESLint 9.39.5 is temporarily retained despite being out of support: the ESLint 10.17.0 trial passed lint but npm ci reported incompatible peer requirements in eslint-plugin-import 2.32.0, eslint-plugin-jsx-a11y 6.10.2 and eslint-plugin-react 7.37.5. Revisit when the linting ecosystem declares support. Existing lint and Node module-type warnings remain separate maintenance tasks.
+
+Review dependency proposals and security alerts weekly. Verify the first Dependabot update and pull-request CI after activation. A passing audit is not a guarantee of security.
 
 ## Deployment
 
