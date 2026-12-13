@@ -42,6 +42,31 @@ try {
   await page.getByRole("button", { name: "Clear filters" }).click();
   await page.locator("#count").filter({ hasText: "Stories so far: 11" }).waitFor();
   const slugs = ["the-lights","now-boarding","sunset-by-the-sea","room-537","weeping-angel","the-arrival","ashes-to-ashes","black-chariot","can-you-see-the-light","the-bison","nothing-but-the-truth"];
+  const origin = "https://www.pictureonethousandwords.com";
+  const publicPaths = ["/", "/gallery", "/privacy", "/terms", ...slugs.map(slug => "/stories/" + slug)];
+  const sitemap = await context.request.get(base + "/sitemap.xml");
+  assert.equal(sitemap.status(), 200);
+  const xml = await sitemap.text();
+  const locations = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  assert.deepEqual(locations.sort(), publicPaths.map(path => origin + path).sort());
+  const robots = await context.request.get(base + "/robots.txt");
+  assert.equal(robots.status(), 200);
+  assert.match(await robots.text(), /Disallow:\s*\//);
+  for (const path of [...publicPaths, "/profile", "/admin"]) {
+    await visit(path);
+    const directives = await page.locator('meta[name="robots"]').getAttribute("content");
+    assert.match(directives ?? "", /\bnoindex\b/, path);
+    if (publicPaths.includes(path)) {
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), origin + path, path);
+    }
+    if (path.startsWith("/stories/")) {
+      assert.equal(await page.locator('meta[property="og:type"]').getAttribute("content"), "article", path);
+      assert.ok((await page.locator('meta[property="og:image"]').getAttribute("content"))?.startsWith(origin + "/"), path);
+      assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute("content"), "summary_large_image", path);
+    }
+    console.log("PASS SEO:", path);
+  }
+  console.log("PASS sitemap and preview robots");
   for (const slug of slugs) {
     await visit("/stories/" + slug);
     await page.locator("#story p").first().waitFor();
