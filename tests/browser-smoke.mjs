@@ -63,7 +63,9 @@ try {
     const directives = await page.locator('meta[name="robots"]').getAttribute("content");
     assert.match(directives ?? "", /\bnoindex\b/, path);
     if (publicPaths.includes(path)) {
-      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), origin + path, path);
+      const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+      assert.ok(canonical, path);
+      assert.equal(new URL(canonical).href, new URL(origin + path).href, path);
     }
     if (path.startsWith("/stories/")) {
       assert.equal(await page.locator('meta[property="og:type"]').getAttribute("content"), "article", path);
