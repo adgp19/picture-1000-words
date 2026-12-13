@@ -3,8 +3,7 @@
 import {
   createContext,
   useContext,
-  useState,
-  useEffect,
+  useSyncExternalStore,
 } from "react";
 
 const LanguageContext = createContext(null);
@@ -24,27 +23,31 @@ export const LANGUAGES = [
   { code: "ru", label: "Русский" },
 ];
 
+function subscribe(onChange) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
+function getLanguageSnapshot() {
+  let saved;
+  try {
+    saved = localStorage.getItem("site-language");
+  } catch {
+    // Storage can be unavailable in restricted browsing contexts.
+  }
+  const match = document.cookie.match(/(?:^|;\s*)googtrans=\/[^/]*\/([^;]+)/);
+  const preferred = saved || (match ? match[1] : "en");
+  return LANGUAGES.some(item => item.code === preferred) ? preferred : "en";
+}
+
+function getServerSnapshot() {
+  return null;
+}
+
 export function LanguageProvider({ children }) {
-  const [language, setLanguage] = useState("en");
-  const [languageReady, setLanguageReady] = useState(false);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("site-language");
-
-    const match = document.cookie.match(
-        /(?:^|;\s*)googtrans=\/[^/]*\/([^;]+)/
-    );
-
-    const preferred = saved || (match ? match[1] : "en");
-
-    setLanguage(
-        LANGUAGES.some(item => item.code === preferred)
-        ? preferred
-        : "en"
-    );
-
-    setLanguageReady(true);
-    }, []);
+  const snapshot = useSyncExternalStore(subscribe, getLanguageSnapshot, getServerSnapshot);
+  const language = snapshot ?? "en";
+  const languageReady = snapshot !== null;
 
     function changeLanguage(lang) {
         if (!LANGUAGES.some(item => item.code === lang)) {
@@ -53,7 +56,11 @@ export function LanguageProvider({ children }) {
 
         if (lang === language) return;
 
-        localStorage.setItem("site-language", lang);
+        try {
+          localStorage.setItem("site-language", lang);
+        } catch {
+          // The translation cookie remains available as a fallback.
+        }
 
         const host = window.location.hostname;
         const expire =
