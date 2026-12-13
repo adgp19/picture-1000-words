@@ -128,9 +128,12 @@ export default function ModerationPanel() {
       activeRef.current = true;
       lifecycleRef.current += 1;
 
-      refresh();
+      const initialRefresh = window.setTimeout(() => {
+        refresh();
+      }, 0);
 
       return () => {
+        window.clearTimeout(initialRefresh);
         activeRef.current = false;
         requestRef.current += 1;
         lifecycleRef.current += 1;
