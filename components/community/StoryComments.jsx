@@ -1,16 +1,42 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import {
+  useEffect,
+  useState,
+  useCallback,
+} from "react";
+
 import { useAuth } from "@/contexts/AuthContext";
-import SignInModal from "./SignInModal";
 import { useAdmin } from "@/contexts/AdminContext";
-import ReportModal from "@/components/community/ReportModal";
+import { useTranslation } from "@/contexts/useTranslation";
+
+import SignInModal from "./SignInModal";
+import ReportModal from "./ReportModal";
 
 export default function StoryComments({ slug }) {
-  const { supabase, user, authReady } = useAuth();
+  const {
+    supabase,
+    user,
+    authReady,
+  } = useAuth();
+
+  const {
+    t,
+    language,
+    direction,
+  } = useTranslation();
 
   if (!authReady) {
-    return <p>Loading comments...</p>;
+    return (
+      <p
+        className="notranslate"
+        translate="no"
+        lang={language}
+        dir={direction}
+      >
+        {t("comments.loading")}
+      </p>
+    );
   }
 
   return (
@@ -24,6 +50,14 @@ export default function StoryComments({ slug }) {
 }
 
 function CommentContent({ slug, user, supabase }) {
+  const {
+    t,
+    language,
+    direction,
+  } = useTranslation();
+
+  const { isAdmin } = useAdmin();
+
   const [comments, setComments] = useState([]);
   const [draft, setDraft] = useState("");
 
@@ -34,11 +68,23 @@ function CommentContent({ slug, user, supabase }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [signInMessage, setSignInMessage] = useState("");
-  const [reportTarget, setReportTarget] = useState(null);
-
-  const { isAdmin } = useAdmin();
   const [status, setStatus] = useState("");
+
+  const [signInMessage, setSignInMessage] =
+    useState("");
+
+  const [reportTarget, setReportTarget] =
+    useState(null);
+
+  const numberFormat =
+    new Intl.NumberFormat(language);
+
+  const dateFormat =
+    new Intl.DateTimeFormat(language, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
 
   const fetchComments = useCallback(async () => {
     const { data, error } = await supabase
@@ -47,7 +93,9 @@ function CommentContent({ slug, user, supabase }) {
         "id,body,created_at,user_id,parent_id,profiles(display_name)"
       )
       .eq("story", slug)
-      .order("created_at", { ascending: false })
+      .order("created_at", {
+        ascending: false,
+      })
       .limit(300);
 
     if (error) throw error;
@@ -59,11 +107,18 @@ function CommentContent({ slug, user, supabase }) {
     let active = true;
 
     fetchComments()
-      .then((data) => {
+      .then(data => {
         if (active) setComments(data);
       })
-      .catch((error) => {
-        if (active) setError(error.message);
+      .catch(error => {
+        if (active) {
+          console.error(
+            "Loading comments failed:",
+            error.message
+          );
+
+          setError("comments.loadError");
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -75,29 +130,40 @@ function CommentContent({ slug, user, supabase }) {
   }, [fetchComments]);
 
   function getName(comment) {
-    return comment.profiles?.display_name || "Reader";
+    return (
+      comment.profiles?.display_name ||
+      t("comments.reader")
+    );
   }
 
   function formatDate(date) {
-    return new Date(date).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
+    return dateFormat.format(new Date(date));
+  }
+
+  function formatCounter(value) {
+    return t("common.characters", {
+      count: numberFormat.format(value.length),
+      max: numberFormat.format(2000),
     });
   }
 
   function startReply(comment) {
     if (!user) {
-      setSignInMessage("Sign in to reply to comments.");
+      setSignInMessage(
+        "comments.signInReply"
+      );
       return;
     }
 
     setReplyTo(comment.id);
-    setReplyTop(comment.parent_id || comment.id);
+
+    setReplyTop(
+      comment.parent_id || comment.id
+    );
 
     setReplyDraft(
       comment.parent_id
-        ? `@${getName(comment)} `
+        ? `@${comment.profiles?.display_name || "Reader"} `
         : ""
     );
   }
@@ -111,15 +177,19 @@ function CommentContent({ slug, user, supabase }) {
   async function postComment(isReply = false) {
     if (!user || busy) return;
 
-    const body = (isReply ? replyDraft : draft).trim();
+    const body = (
+      isReply ? replyDraft : draft
+    ).trim();
+
+    setStatus("");
 
     if (!body) {
-      setError("Write something first.");
+      setError("comments.required");
       return;
     }
 
     if (body.length > 2000) {
-      setError("Comments cannot exceed 2,000 characters.");
+      setError("comments.tooLong");
       return;
     }
 
@@ -150,7 +220,12 @@ function CommentContent({ slug, user, supabase }) {
 
       setComments(await fetchComments());
     } catch (error) {
-      setError(error.message);
+      console.error(
+        "Posting comment failed:",
+        error.message
+      );
+
+      setError("comments.postError");
     } finally {
       setBusy(false);
     }
@@ -159,12 +234,13 @@ function CommentContent({ slug, user, supabase }) {
   async function deleteComment(comment) {
     if (!user || busy) return;
 
-    const isOwner = comment.user_id === user.id;
+    const isOwner =
+      comment.user_id === user.id;
 
     if (!isOwner && !isAdmin) return;
 
     const confirmed = window.confirm(
-        "Permanently delete this comment and all attached replies?"
+      t("comments.confirmDelete")
     );
 
     if (!confirmed) return;
@@ -174,46 +250,54 @@ function CommentContent({ slug, user, supabase }) {
     setStatus("");
 
     try {
-        if (isAdmin && !isOwner) {
+      if (isAdmin && !isOwner) {
         const { error } = await supabase.rpc(
-            "admin_delete_comment",
-            {
+          "admin_delete_comment",
+          {
             p_comment_id: comment.id,
-            }
+          }
         );
 
         if (error) throw error;
-        } else {
+      } else {
         const { data, error } = await supabase
-            .from("comments")
-            .delete()
-            .eq("id", comment.id)
-            .eq("story", slug)
-            .eq("user_id", user.id)
-            .select("id");
+          .from("comments")
+          .delete()
+          .eq("id", comment.id)
+          .eq("story", slug)
+          .eq("user_id", user.id)
+          .select("id");
 
         if (error) throw error;
 
         if (!data?.length) {
-            throw new Error(
+          throw new Error(
             "The comment could not be deleted."
-            );
+          );
         }
-        }
+      }
 
-        cancelReply();
+      cancelReply();
 
-        setComments(await fetchComments());
+      setComments(await fetchComments());
 
-        setStatus("Comment deleted.");
+      setStatus("comments.deleted");
     } catch (error) {
-        setError(error.message);
+      console.error(
+        "Deleting comment failed:",
+        error.message
+      );
+
+      setError("comments.deleteError");
     } finally {
-        setBusy(false);
+      setBusy(false);
     }
   }
 
-  async function reportComment(comment, reason = "") {
+  async function reportComment(
+    comment,
+    reason = ""
+  ) {
     if (!user || busy || !comment) return;
 
     if (comment.user_id === user.id) return;
@@ -227,36 +311,35 @@ function CommentContent({ slug, user, supabase }) {
     setStatus("");
 
     try {
-        const { error } = await supabase
+      const { error } = await supabase
         .from("comment_reports")
         .insert({
-            comment_id: comment.id,
-            reason: cleanReason || null,
+          comment_id: comment.id,
+          reason: cleanReason || null,
         });
 
-        if (error) {
+      if (error) {
         if (error.code === "23505") {
-            setStatus(
-            "You have already reported this comment."
-            );
-
-            setReportTarget(null);
-            return;
+          setStatus("report.duplicate");
+          setReportTarget(null);
+          return;
         }
 
         throw error;
-        }
+      }
 
-        setStatus(
-        "Thanks, we will review your report."
-        );
-
-        setReportTarget(null);
+      setStatus("report.success");
+      setReportTarget(null);
     } catch (error) {
-        setError(error.message);
-        setReportTarget(null);
+      console.error(
+        "Reporting comment failed:",
+        error.message
+      );
+
+      setError("report.error");
+      setReportTarget(null);
     } finally {
-        setBusy(false);
+      setBusy(false);
     }
   }
 
@@ -265,11 +348,16 @@ function CommentContent({ slug, user, supabase }) {
       <div className="composer replybox">
         <textarea
           maxLength={2000}
-          placeholder="Write a reply..."
-          aria-label="Write a reply"
+          dir="auto"
+          placeholder={t(
+            "comments.replyPlaceholder"
+          )}
+          aria-label={t(
+            "comments.replyPlaceholder"
+          )}
           value={replyDraft}
           disabled={busy}
-          onChange={(event) =>
+          onChange={event =>
             setReplyDraft(event.target.value)
           }
         />
@@ -281,42 +369,55 @@ function CommentContent({ slug, user, supabase }) {
             disabled={busy}
             onClick={cancelReply}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
 
           <span className="rx-note">
-            {replyDraft.length} / 2000
+            {formatCounter(replyDraft)}
           </span>
 
           <button
             type="button"
-            disabled={busy || !replyDraft.trim()}
+            disabled={
+              busy || !replyDraft.trim()
+            }
             onClick={() => postComment(true)}
           >
-            Post reply
+            {t("comments.postReply")}
           </button>
         </div>
       </div>
     );
   }
 
-  function renderComment(comment, isReply = false) {
+  function renderComment(
+    comment,
+    isReply = false
+  ) {
     const isOwner =
-        Boolean(user) && comment.user_id === user.id;
+      Boolean(user) &&
+      comment.user_id === user.id;
 
     const canDelete =
-        Boolean(user) && (isOwner || isAdmin);
+      Boolean(user) &&
+      (isOwner || isAdmin);
 
     const canReport =
-        Boolean(user) && !isOwner;
+      Boolean(user) && !isOwner;
+
     return (
       <div
         key={comment.id}
-        className={`comment${isReply ? " reply" : ""}`}
+        className={`comment${
+          isReply ? " reply" : ""
+        }`}
       >
         <div className="chead">
-          <span className="cname notranslate" translate="no">
-            {getName(comment)}
+          <span
+            className="cname notranslate"
+            translate="no"
+          >
+            <bdi>{getName(comment)}</bdi>
           </span>
 
           <span>
@@ -329,44 +430,52 @@ function CommentContent({ slug, user, supabase }) {
             disabled={busy}
             onClick={() => startReply(comment)}
           >
-            Reply
+            {t("comments.reply")}
           </button>
+
           {canDelete && (
             <button
-                type="button"
-                className="linkbtn"
-                disabled={busy}
-                onClick={() => deleteComment(comment)}
+              type="button"
+              className="linkbtn"
+              disabled={busy}
+              onClick={() =>
+                deleteComment(comment)
+              }
             >
-                Delete
+              {t("common.delete")}
             </button>
-            )}
+          )}
 
-            {canReport && (
+          {canReport && (
             <button
-                type="button"
-                className="linkbtn"
-                disabled={busy}
-                onClick={() => setReportTarget(comment)}
+              type="button"
+              className="linkbtn"
+              disabled={busy}
+              onClick={() =>
+                setReportTarget(comment)
+              }
             >
-                Report
+              {t("report.action")}
             </button>
-            )}
+          )}
         </div>
 
-        <p className="cbody">{comment.body}</p>
+        <p className="cbody" dir="auto">
+          {comment.body}
+        </p>
 
-        {replyTo === comment.id && renderReplyBox()}
+        {replyTo === comment.id &&
+          renderReplyBox()}
       </div>
     );
   }
 
   const present = new Set(
-    comments.map((comment) => comment.id)
+    comments.map(comment => comment.id)
   );
 
   const topComments = comments.filter(
-    (comment) =>
+    comment =>
       !comment.parent_id ||
       !present.has(comment.parent_id)
   );
@@ -374,7 +483,8 @@ function CommentContent({ slug, user, supabase }) {
   function getReplies(commentId) {
     return comments
       .filter(
-        (comment) => comment.parent_id === commentId
+        comment =>
+          comment.parent_id === commentId
       )
       .sort((a, b) =>
         String(a.created_at).localeCompare(
@@ -388,29 +498,37 @@ function CommentContent({ slug, user, supabase }) {
       id="rx-comments"
       className="notranslate"
       translate="no"
+      lang={language}
+      dir={direction}
     >
       <h3>
-        {loading
-          ? "Comments"
-          : `Comments (${comments.length})`}
+        {t("comments.title")}
+
+        {!loading &&
+          ` (${numberFormat.format(
+            comments.length
+          )})`}
       </h3>
 
       {user ? (
         <div className="composer">
           <textarea
             maxLength={2000}
-            placeholder="Share your thoughts on this story..."
-            aria-label="Write a comment"
+            dir="auto"
+            placeholder={t(
+              "comments.placeholder"
+            )}
+            aria-label={t("comments.write")}
             value={draft}
             disabled={busy}
-            onChange={(event) =>
+            onChange={event =>
               setDraft(event.target.value)
             }
           />
 
           <div className="crow">
             <span className="rx-note">
-              {draft.length} / 2000
+              {formatCounter(draft)}
             </span>
 
             <button
@@ -418,7 +536,7 @@ function CommentContent({ slug, user, supabase }) {
               disabled={busy || !draft.trim()}
               onClick={() => postComment(false)}
             >
-              Post comment
+              {t("comments.post")}
             </button>
           </div>
         </div>
@@ -429,37 +547,42 @@ function CommentContent({ slug, user, supabase }) {
             className="linkbtn"
             onClick={() =>
               setSignInMessage(
-                "Sign in to comment on stories."
+                "comments.signIn"
               )
             }
           >
-            Sign in
+            {t("comments.join")}
           </button>
-          {" "}to join the conversation.
         </p>
       )}
 
       {error && (
         <p className="rx-note" role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
+
       {status && (
         <p className="rx-note" role="status">
-            {status}
+          {t(status)}
         </p>
       )}
 
-      {loading && <p>Loading comments...</p>}
-
-      {!loading && !error && comments.length === 0 && (
-        <p className="rx-note">
-          No comments yet. Be the first to share your thoughts.
-        </p>
+      {loading && (
+        <p>{t("comments.loading")}</p>
       )}
 
-      {topComments.map((comment) => {
-        const replies = getReplies(comment.id);
+      {!loading &&
+        !error &&
+        comments.length === 0 && (
+          <p className="rx-note">
+            {t("comments.empty")}
+          </p>
+        )}
+
+      {topComments.map(comment => {
+        const replies =
+          getReplies(comment.id);
 
         return (
           <div key={comment.id}>
@@ -467,7 +590,7 @@ function CommentContent({ slug, user, supabase }) {
 
             {replies.length > 0 && (
               <div className="replies">
-                {replies.map((reply) =>
+                {replies.map(reply =>
                   renderComment(reply, true)
                 )}
               </div>
@@ -478,17 +601,18 @@ function CommentContent({ slug, user, supabase }) {
 
       {signInMessage && !user && (
         <SignInModal
-          message={signInMessage}
+          message={t(signInMessage)}
           onClose={() => setSignInMessage("")}
         />
       )}
+
       {reportTarget && (
         <ReportModal
-            busy={busy}
-            onClose={() => setReportTarget(null)}
-            onSubmit={(reason) =>
+          busy={busy}
+          onClose={() => setReportTarget(null)}
+          onSubmit={reason =>
             reportComment(reportTarget, reason)
-            }
+          }
         />
       )}
     </div>

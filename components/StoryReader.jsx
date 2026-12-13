@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useLanguage } from "@/contexts/LanguageContext";
-import { navigateTo } from "@/lib/navigation";
+
+import { useTranslation } from "@/contexts/useTranslation";
 import { useStoryTranslation } from "@/contexts/useStoryTranslation";
+import { navigateTo } from "@/lib/navigation";
+
 import StoryReactions from "@/components/community/StoryReactions";
+
 import {
   ENTRIES,
   imagePath,
@@ -19,33 +22,57 @@ export default function StoryReader({
 }) {
   const router = useRouter();
   const entry = ENTRIES[index];
-  const translation = useStoryTranslation(entry);
-  const { language } = useLanguage();
 
-const hasHumanTranslation =
+  const translation =
+    useStoryTranslation(entry);
+
+  const {
+    t,
+    language,
+    direction,
+  } = useTranslation();
+
+  const hasHumanTranslation =
     Boolean(entry.translations?.[language]);
 
-  const [story, setStory] = useState(initialStory);
-  const [loading, setLoading] = useState(
-    initialStory === null
-  );
+  const [story, setStory] =
+    useState(initialStory);
+
+  const [loading, setLoading] =
+    useState(initialStory === null);
+
+  const numberFormat =
+    new Intl.NumberFormat(language);
+
+  const interfaceProps = {
+    translate: "no",
+    lang: language,
+    dir: direction,
+  };
 
   useEffect(() => {
     if (initialStory !== null) return;
+
     let active = true;
 
     async function loadStory() {
       try {
-        const response = await fetch(storyPath(entry));
+        const response = await fetch(
+          storyPath(entry)
+        );
 
         if (!response.ok) {
-          throw new Error("Unable to load story");
+          throw new Error(
+            "Unable to load story"
+          );
         }
 
         const text = await response.text();
 
         if (active) {
-          setStory(text.replace(/\r\n/g, "\n"));
+          setStory(
+            text.replace(/\r\n/g, "\n")
+          );
         }
       } catch {
         if (active) {
@@ -66,18 +93,26 @@ const hasHumanTranslation =
   }, [entry, initialStory]);
 
   const credit = entry.credit;
-  const displayStory = translation?.story ?? story;
+
+  const displayStory =
+    translation?.story ?? story;
 
   return (
     <section id="entry">
       <button
-        className="back"
+        className="back notranslate"
         id="back"
+        {...interfaceProps}
         onClick={() => {
-            navigateTo(router, "/gallery", language);
+          navigateTo(
+            router,
+            "/gallery",
+            language
+          );
         }}
       >
-        ← Back to gallery
+        {direction === "rtl" ? "→" : "←"}{" "}
+        {t("reader.back")}
       </button>
 
       <figure>
@@ -87,107 +122,204 @@ const hasHumanTranslation =
           alt={entry.alt || entry.title}
         />
 
-        <figcaption id="cap">
+        <figcaption
+          id="cap"
+          className="notranslate"
+          {...interfaceProps}
+        >
           {credit && (
             <>
-              Photo: {credit.by}
+              {t("reader.photo", {
+                name: credit.by,
+              })}
 
               {credit.source && (
                 <>
                   {" · "}
+
                   {credit.url ? (
                     <a
                       href={credit.url}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {credit.source}
+                      <bdi>{credit.source}</bdi>
                     </a>
                   ) : (
-                    credit.source
+                    <bdi>{credit.source}</bdi>
                   )}
                 </>
               )}
 
-              {credit.year && ` (${credit.year})`}
+              {credit.year &&
+                ` (${numberFormat.format(
+                  credit.year
+                )})`}
             </>
           )}
         </figcaption>
       </figure>
 
-      <div className="meta">
+      <div
+        className="meta notranslate"
+        {...interfaceProps}
+      >
         <span id="num">
-          No. {index + 1} ·{" "}
-          {entry.category === "nonfiction"
-            ? "Nonfiction"
-            : "Fiction"}
+          {t("card.number", {
+            number: numberFormat.format(
+              index + 1
+            ),
+          })}
+
+          {" · "}
+
+          {t(
+            entry.category === "nonfiction"
+              ? "gallery.nonfiction"
+              : "gallery.fiction"
+          )}
         </span>
 
         <span id="wc">
           {story !== null &&
-            `${wordCount(story).toLocaleString("en-US")} / 1,000 words`}
+            t("reader.words", {
+              count: numberFormat.format(
+                wordCount(story)
+              ),
+              target: numberFormat.format(1000),
+            })}
         </span>
       </div>
 
-        <h2
-            id="title"
-            className={hasHumanTranslation ? "notranslate" : undefined}
-            translate={hasHumanTranslation ? "no" : undefined}
-            >
-            {translation?.title ?? entry.title}
-        </h2>
+      <h2
+        id="title"
+        className={
+          hasHumanTranslation
+            ? "notranslate"
+            : undefined
+        }
+        translate={
+          hasHumanTranslation
+            ? "no"
+            : undefined
+        }
+        lang={
+          hasHumanTranslation
+            ? translation
+              ? language
+              : "en"
+            : undefined
+        }
+        dir="auto"
+      >
+        {translation?.title ?? entry.title}
+      </h2>
 
-        <p className="byline" id="author">
-            by {entry.author}
+      <p
+        className="byline notranslate"
+        id="author"
+        {...interfaceProps}
+      >
+        {t("card.author", {
+          author: entry.author,
+        })}
 
-            {translation?.translator && (
-                <> · translated by {translation.translator}</>
-            )}
-        </p>
+        {translation?.translator && (
+          <>
+            {" · "}
 
-        <article
-            className={`story${hasHumanTranslation ? " notranslate" : ""}`}
-            id="story"
-            translate={hasHumanTranslation ? "no" : undefined}
-            >
-            {loading ? (
-                <p>Loading story...</p>
-            ) : displayStory === null ? (
-                <p>Sorry, this story could not be loaded.</p>
-            ) : (
-                displayStory
-                .trim()
-                .split(/\n\s*\n/)
-                .map((paragraph, i) => (
-                    <p key={i}>{paragraph.trim()}</p>
-                ))
-            )}
-        </article>
-        <StoryReactions slug={entry.file} />
+            {t("reader.translator", {
+              name: translation.translator,
+            })}
+          </>
+        )}
+      </p>
 
-      <nav>
+      <article
+        className={`story${
+          hasHumanTranslation
+            ? " notranslate"
+            : ""
+        }`}
+        id="story"
+        translate={
+          hasHumanTranslation
+            ? "no"
+            : undefined
+        }
+        lang={
+          hasHumanTranslation
+            ? translation
+              ? language
+              : "en"
+            : undefined
+        }
+        dir="auto"
+      >
+        {loading ? (
+          <p
+            className="notranslate"
+            {...interfaceProps}
+          >
+            {t("reader.loading")}
+          </p>
+        ) : displayStory === null ? (
+          <p
+            className="notranslate"
+            {...interfaceProps}
+          >
+            {t("reader.error")}
+          </p>
+        ) : (
+          displayStory
+            .trim()
+            .split(/\n\s*\n/)
+            .map((paragraph, i) => (
+              <p key={i} dir="auto">
+                {paragraph.trim()}
+              </p>
+            ))
+        )}
+      </article>
+
+      <StoryReactions slug={entry.file} />
+
+      <nav
+        className="notranslate"
+        {...interfaceProps}
+      >
         <button
-            id="prev"
-            disabled={index === 0}
-            onClick={() => {
-                if (index > 0) {
-                    navigateTo(router, `/stories/${ENTRIES[index - 1].file}`, language);
-                }
-            }}
+          id="prev"
+          disabled={index === 0}
+          onClick={() => {
+            if (index > 0) {
+              navigateTo(
+                router,
+                `/stories/${ENTRIES[index - 1].file}`,
+                language
+              );
+            }
+          }}
         >
-          ← Older
+          {direction === "rtl" ? "→" : "←"}{" "}
+          {t("reader.older")}
         </button>
 
         <button
-            id="next"
-            disabled={index === ENTRIES.length - 1}
-            onClick={() => {
-                if (index < ENTRIES.length - 1) {
-                    navigateTo(router, `/stories/${ENTRIES[index + 1].file}`, language);
-                }
-            }}
+          id="next"
+          disabled={index === ENTRIES.length - 1}
+          onClick={() => {
+            if (index < ENTRIES.length - 1) {
+              navigateTo(
+                router,
+                `/stories/${ENTRIES[index + 1].file}`,
+                language
+              );
+            }
+          }}
         >
-          Newer →
+          {t("reader.newer")}{" "}
+          {direction === "rtl" ? "←" : "→"}
         </button>
       </nav>
     </section>

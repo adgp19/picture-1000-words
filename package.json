@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "validate:translations": "node scripts/validate-translations.mjs",
+    "validate:translation-usage": "node scripts/validate-translation-usage.mjs",
+    "validate:i18n": "npm run validate:translations && npm run validate:translation-usage"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

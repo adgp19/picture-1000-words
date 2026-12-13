@@ -1,9 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { imagePath, getStoryNumber } from "@/lib/stories";
+
+import {
+  imagePath,
+  getStoryNumber,
+} from "@/lib/stories";
+
 import { useStoryTranslation } from "@/contexts/useStoryTranslation";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useTranslation } from "@/contexts/useTranslation";
 import { navigateTo } from "@/lib/navigation";
 
 export default function StoryCard({
@@ -16,17 +21,36 @@ export default function StoryCard({
 }) {
   const router = useRouter();
   const translation = useStoryTranslation(entry);
-  const { language } = useLanguage();
 
-const hasHumanTranslation =
-  Boolean(entry.translations?.[language]);
+  const {
+    t,
+    language,
+    direction,
+  } = useTranslation();
+
   const totalLikes = stats?.likes ?? 0;
   const ratingCount = stats?.count ?? 0;
   const averageRating = stats?.avg ?? null;
 
+  const numberFormat = new Intl.NumberFormat(
+    language
+  );
+
+  const ratingFormat = new Intl.NumberFormat(
+    language,
+    {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }
+  );
+
   return (
     <button
-      className="card"
+      type="button"
+      className="card notranslate"
+      translate="no"
+      lang={language}
+      dir={direction}
       data-idx={getStoryNumber(entry) - 1}
       onClick={() => {
         navigateTo(
@@ -43,36 +67,55 @@ const hasHumanTranslation =
       />
 
       <small>
-        No. {getStoryNumber(entry)} ·{" "}
+        {t("card.number", {
+          number: numberFormat.format(
+            getStoryNumber(entry)
+          ),
+        })}
+
+        {" · "}
+
         {words === undefined
-          ? "Loading..."
-          : words.toLocaleString("en-US") + " words"}
+          ? t("card.loading")
+          : t("card.words", {
+              count: numberFormat.format(words),
+            })}
       </small>
 
-      <b
-        className={hasHumanTranslation ? "notranslate" : undefined}
-        translate={hasHumanTranslation ? "no" : undefined}
-      >
+      <b dir="auto">
         {translation?.title ?? entry.title}
       </b>
-      <em>by {entry.author}</em>
+
+      <em>
+        {t("card.author", {
+          author: entry.author,
+        })}
+      </em>
+
       <div
         className="cstats notranslate"
         translate="no"
       >
         {statsLoading ? (
-          "Loading statistics..."
+          t("card.loadingStats")
         ) : statsError ? (
-          "Statistics unavailable"
+          t("card.statsError")
         ) : (
           <>
-            {ratingCount > 0 && averageRating !== null
-              ? `★ ${averageRating.toFixed(1)} (${ratingCount})`
-              : "☆ No ratings yet"}
+            {ratingCount > 0 &&
+            averageRating !== null
+              ? `★ ${ratingFormat.format(
+                  averageRating
+                )} (${numberFormat.format(
+                  ratingCount
+                )})`
+              : `☆ ${t("card.noRatings")}`}
 
             {" · "}
-
-            {liked ? "♥" : "♡"} {totalLikes}
+            <span className="card-likes">
+              {liked ? "♥" : "♡"}{" "}
+              {numberFormat.format(totalLikes)}
+            </span>
           </>
         )}
       </div>

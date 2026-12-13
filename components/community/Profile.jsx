@@ -1,35 +1,75 @@
 "use client";
 
 import { useEffect, useState } from "react";
+
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "@/contexts/useTranslation";
+import { useStoryTranslation } from "@/contexts/useStoryTranslation";
+
 import { getStory } from "@/lib/stories";
+
 import SiteLink from "@/components/SiteLink";
 import SignInModal from "./SignInModal";
 
+const SUPPORT_EMAIL =
+  "support@pictureonethousandwords.com";
+
 export default function Profile() {
-  const { user, authReady, supabase } = useAuth();
-  const [showModal, setShowModal] = useState(false);
+  const {
+    user,
+    authReady,
+    supabase,
+  } = useAuth();
+
+  const {
+    t,
+    language,
+    languageReady,
+    direction,
+  } = useTranslation();
+
+  const [showModal, setShowModal] =
+    useState(false);
+
+  if (!languageReady) {
+    return null;
+  }
 
   if (!authReady) {
-    return <p>Loading account...</p>;
+    return (
+      <p
+        className="notranslate"
+        translate="no"
+        lang={language}
+        dir={direction}
+      >
+        {t("auth.loading")}
+      </p>
+    );
   }
 
   if (!user) {
     return (
-      <section id="profile">
-        <h2>Your profile</h2>
+      <section
+        id="profile"
+        className="notranslate"
+        translate="no"
+        lang={language}
+        dir={direction}
+      >
+        <h2>{t("profile.title")}</h2>
 
-        <p>
-          Sign in to see your liked stories and manage
-          your profile.
-        </p>
+        <p>{t("profile.guest")}</p>
 
-        <button onClick={() => setShowModal(true)}>
-          Sign in
+        <button
+          onClick={() => setShowModal(true)}
+        >
+          {t("auth.signIn")}
         </button>
 
         {showModal && (
           <SignInModal
+            message={t("profile.guest")}
             onClose={() => setShowModal(false)}
           />
         )}
@@ -46,7 +86,29 @@ export default function Profile() {
   );
 }
 
+// Display the human-translated story title
+// whenever one is available.
+
+function ProfileStoryLink({ entry }) {
+  const translation =
+    useStoryTranslation(entry);
+
+  return (
+    <SiteLink href={`/stories/${entry.file}`}>
+      <bdi>
+        {translation?.title ?? entry.title}
+      </bdi>
+    </SiteLink>
+  );
+}
+
 function ProfileContent({ user, supabase }) {
+  const {
+    t,
+    language,
+    direction,
+  } = useTranslation();
+
   const [name, setName] = useState("");
   const [likes, setLikes] = useState([]);
   const [ratings, setRatings] = useState([]);
@@ -55,6 +117,9 @@ function ProfileContent({ user, supabase }) {
   const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
+
+  const numberFormat =
+    new Intl.NumberFormat(language);
 
   useEffect(() => {
     let active = true;
@@ -86,16 +151,26 @@ function ProfileContent({ user, supabase }) {
         if (!active) return;
 
         const error =
-          profile.error || liked.error || rated.error;
+          profile.error ||
+          liked.error ||
+          rated.error;
 
         if (error) throw error;
 
-        setName(profile.data?.display_name ?? "");
+        setName(
+          profile.data?.display_name ?? ""
+        );
+
         setLikes(liked.data ?? []);
         setRatings(rated.data ?? []);
       } catch (error) {
         if (active) {
-          setLoadError(error.message);
+          console.error(
+            "Profile loading failed:",
+            error.message
+          );
+
+          setLoadError("profile.loadError");
         }
       } finally {
         if (active) {
@@ -116,10 +191,11 @@ function ProfileContent({ user, supabase }) {
 
     const value = name.trim();
 
-    if (value.length < 2 || value.length > 30) {
-      setStatus(
-        "Your name should be 2 to 30 characters."
-      );
+    if (
+      value.length < 2 ||
+      value.length > 30
+    ) {
+      setStatus("profile.nameInvalid");
       return;
     }
 
@@ -137,113 +213,191 @@ function ProfileContent({ user, supabase }) {
       if (error) throw error;
 
       setName(data.display_name);
-      setStatus("Name updated.");
+      setStatus("profile.nameUpdated");
     } catch (error) {
-      setStatus(error.message);
+      console.error(
+        "Profile update failed:",
+        error.message
+      );
+
+      setStatus("profile.saveError");
     } finally {
       setSaving(false);
     }
   }
 
   if (loading) {
-    return <p>Loading profile...</p>;
+    return (
+      <p
+        className="notranslate"
+        translate="no"
+        lang={language}
+        dir={direction}
+      >
+        {t("profile.loading")}
+      </p>
+    );
   }
 
   if (loadError) {
     return (
-      <section id="profile">
-        <h2>Your profile</h2>
+      <section
+        id="profile"
+        className="notranslate"
+        translate="no"
+        lang={language}
+        dir={direction}
+      >
+        <h2>{t("profile.title")}</h2>
+
         <p role="alert">
-          Unable to load profile: {loadError}
+          {t(loadError)}
         </p>
       </section>
     );
   }
 
   const likedStories = likes
-    .map((item) => getStory(item.story))
+    .map(item => getStory(item.story))
     .filter(Boolean);
 
   const ratedStories = ratings
-    .map((item) => ({
+    .map(item => ({
       entry: getStory(item.story),
       stars: item.stars,
     }))
-    .filter((item) => item.entry);
+    .filter(item => item.entry);
+
+  function renderSignedInMessage() {
+    return t("profile.signedIn")
+      .split(/(\{email\})/g)
+      .map((part, index) => {
+        if (part === "{email}") {
+          return (
+            <bdi key={index}>
+              {user.email ||
+                t("profile.accountFallback")}
+            </bdi>
+          );
+        }
+
+        return part;
+      });
+  }
+
+  function renderDeletionMessage() {
+    return t("profile.deletion")
+      .split(/(\{email\})/g)
+      .map((part, index) => {
+        if (part === "{email}") {
+          return (
+            <a
+              key={index}
+              dir="ltr"
+              href={`mailto:${SUPPORT_EMAIL}?subject=Delete%20my%20account`}
+            >
+              {SUPPORT_EMAIL}
+            </a>
+          );
+        }
+
+        return part;
+      });
+  }
 
   return (
     <section
       id="profile"
       className="notranslate"
       translate="no"
+      lang={language}
+      dir={direction}
     >
-      <h2>Your profile</h2>
+      <h2>{t("profile.title")}</h2>
 
       <p className="rx-note">
-        Your display name identifies you to other readers.
-        Manage your personal story activity here.
+        {t("profile.description")}
       </p>
 
-      <form className="pf-name" onSubmit={saveName}>
+      <form
+        className="pf-name"
+        onSubmit={saveName}
+      >
         <input
           type="text"
+          dir="auto"
           value={name}
           maxLength={30}
-          aria-label="Display name"
-          onChange={(event) =>
+          aria-label={t("profile.displayName")}
+          placeholder={t("profile.displayName")}
+          onChange={event =>
             setName(event.target.value)
           }
         />
 
-        <button disabled={saving} type="submit">
-          {saving ? "Saving..." : "Save name"}
+        <button
+          disabled={saving}
+          type="submit"
+        >
+          {saving
+            ? t("profile.saving")
+            : t("profile.saveName")}
         </button>
       </form>
 
       {status && (
-        <p className="rx-note" role="status">
-          {status}
+        <p
+          className="rx-note"
+          role="status"
+        >
+          {t(status)}
         </p>
       )}
 
       <p className="rx-note">
-        Signed in as {user.email || "your account"}.
+        {renderSignedInMessage()}
       </p>
 
-      <h3>Stories you liked</h3>
+      <h3>{t("profile.liked")}</h3>
 
       {likedStories.length === 0 ? (
-        <p>
-          You haven't liked any stories yet.
-          Open a story and tap the heart.
-        </p>
+        <p>{t("profile.noLikes")}</p>
       ) : (
         <ul className="pf-list">
-          {likedStories.map((entry) => (
+          {likedStories.map(entry => (
             <li key={entry.file}>
-              <SiteLink href={`/stories/${entry.file}`}>
-                {entry.title}
-              </SiteLink>
+              <ProfileStoryLink entry={entry} />
+
               {" "}
-              <small>by {entry.author}</small>
+
+              <small>
+                {t("card.author", {
+                  author: entry.author,
+                })}
+              </small>
             </li>
           ))}
         </ul>
       )}
 
-      <h3>Your ratings</h3>
+      <h3>{t("profile.ratings")}</h3>
 
       {ratedStories.length === 0 ? (
-        <p>You haven't rated any stories yet.</p>
+        <p>{t("profile.noRatings")}</p>
       ) : (
         <ul className="pf-list">
           {ratedStories.map(({ entry, stars }) => (
             <li key={entry.file}>
-              <SiteLink href={`/stories/${entry.file}`}>
-                {entry.title}
-              </SiteLink>
+              <ProfileStoryLink entry={entry} />
+
               {" "}
-              <small aria-label={`${stars} out of 5 stars`}>
+
+              <small
+                role="img"
+                aria-label={t("profile.stars", {
+                  count: numberFormat.format(stars),
+                })}
+              >
                 {"★".repeat(stars)}
                 {"☆".repeat(5 - stars)}
               </small>
@@ -252,15 +406,10 @@ function ProfileContent({ user, supabase }) {
         </ul>
       )}
 
-      <h3>Your account</h3>
+      <h3>{t("profile.account")}</h3>
 
       <p>
-        To request deletion of your account and its
-        associated data, email{" "}
-        <a href="mailto:support@pictureonethousandwords.com?subject=Delete%20my%20account">
-          support@pictureonethousandwords.com
-        </a>
-        {" "}from the address on your account.
+        {renderDeletionMessage()}
       </p>
     </section>
   );

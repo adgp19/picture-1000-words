@@ -1,0 +1,122 @@
+{
+  "en": {
+    "common.close": "Close",
+    "signin.message": "Sign in to like and rate stories, comment, and keep a profile.",
+    "signin.google": "Continue with Google",
+    "signin.connecting": "Connecting to Google...",
+    "signin.error": "Unable to sign in. Please try again.",
+    "signin.agreement": "By signing in you agree to the {terms} and {privacy}.",
+    "signin.terms": "Terms",
+    "signin.privacy": "Privacy Policy"
+  },
+  "es": {
+    "common.close": "Cerrar",
+    "signin.message": "Inicia sesión para dar Me gusta, calificar historias, comentar y tener un perfil.",
+    "signin.google": "Continuar con Google",
+    "signin.connecting": "Conectando con Google...",
+    "signin.error": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+    "signin.agreement": "Al iniciar sesión, aceptas los {terms} y la {privacy}.",
+    "signin.terms": "Términos",
+    "signin.privacy": "Política de privacidad"
+  },
+  "fr": {
+    "common.close": "Fermer",
+    "signin.message": "Connectez-vous pour aimer et noter les histoires, commenter et avoir un profil.",
+    "signin.google": "Continuer avec Google",
+    "signin.connecting": "Connexion à Google...",
+    "signin.error": "Impossible de se connecter. Veuillez réessayer.",
+    "signin.agreement": "En vous connectant, vous acceptez les {terms} et la {privacy}.",
+    "signin.terms": "Conditions d’utilisation",
+    "signin.privacy": "Politique de confidentialité"
+  },
+  "de": {
+    "common.close": "Schließen",
+    "signin.message": "Melde dich an, um Geschichten zu liken, zu bewerten, zu kommentieren und ein Profil zu führen.",
+    "signin.google": "Mit Google fortfahren",
+    "signin.connecting": "Verbindung mit Google...",
+    "signin.error": "Anmeldung fehlgeschlagen. Bitte erneut versuchen.",
+    "signin.agreement": "Mit deiner Anmeldung akzeptierst du die {terms} und die {privacy}.",
+    "signin.terms": "Nutzungsbedingungen",
+    "signin.privacy": "Datenschutzerklärung"
+  },
+  "it": {
+    "common.close": "Chiudi",
+    "signin.message": "Accedi per mettere Mi piace, valutare le storie, commentare e avere un profilo.",
+    "signin.google": "Continua con Google",
+    "signin.connecting": "Connessione a Google...",
+    "signin.error": "Impossibile accedere. Riprova.",
+    "signin.agreement": "Accedendo accetti i {terms} e l’{privacy}.",
+    "signin.terms": "Termini di utilizzo",
+    "signin.privacy": "Informativa sulla privacy"
+  },
+  "pt": {
+    "common.close": "Fechar",
+    "signin.message": "Entre para curtir e avaliar histórias, comentar e ter um perfil.",
+    "signin.google": "Continuar com o Google",
+    "signin.connecting": "Conectando ao Google...",
+    "signin.error": "Não foi possível entrar. Tente novamente.",
+    "signin.agreement": "Ao entrar, você aceita os {terms} e a {privacy}.",
+    "signin.terms": "Termos de uso",
+    "signin.privacy": "Política de privacidade"
+  },
+  "zh-CN": {
+    "common.close": "关闭",
+    "signin.message": "登录后即可点赞、评价故事、发表评论并拥有个人资料。",
+    "signin.google": "使用 Google 继续",
+    "signin.connecting": "正在连接 Google...",
+    "signin.error": "无法登录，请重试。",
+    "signin.agreement": "登录即表示您同意{terms}和{privacy}。",
+    "signin.terms": "使用条款",
+    "signin.privacy": "隐私政策"
+  },
+  "ja": {
+    "common.close": "閉じる",
+    "signin.message": "ログインすると、作品へのいいねや評価、コメント、プロフィールの利用ができます。",
+    "signin.google": "Google で続行",
+    "signin.connecting": "Google に接続中...",
+    "signin.error": "ログインできませんでした。もう一度お試しください。",
+    "signin.agreement": "ログインすることで、{terms}と{privacy}に同意したものとみなされます。",
+    "signin.terms": "利用規約",
+    "signin.privacy": "プライバシーポリシー"
+  },
+  "ko": {
+    "common.close": "닫기",
+    "signin.message": "로그인하여 작품에 좋아요를 누르고 평가하거나 댓글을 작성하고 프로필을 이용하세요.",
+    "signin.google": "Google로 계속하기",
+    "signin.connecting": "Google에 연결 중...",
+    "signin.error": "로그인할 수 없습니다. 다시 시도해 주세요.",
+    "signin.agreement": "로그인하면 {terms} 및 {privacy}에 동의하게 됩니다.",
+    "signin.terms": "이용약관",
+    "signin.privacy": "개인정보 처리방침"
+  },
+  "ar": {
+    "common.close": "إغلاق",
+    "signin.message": "سجّل الدخول للإعجاب بالقصص وتقييمها والتعليق عليها والاحتفاظ بملف شخصي.",
+    "signin.google": "المتابعة باستخدام Google",
+    "signin.connecting": "جارٍ الاتصال بـ Google...",
+    "signin.error": "تعذر تسجيل الدخول. يرجى المحاولة مرة أخرى.",
+    "signin.agreement": "بتسجيل الدخول، فإنك توافق على {terms} و{privacy}.",
+    "signin.terms": "شروط الاستخدام",
+    "signin.privacy": "سياسة الخصوصية"
+  },
+  "hi": {
+    "common.close": "बंद करें",
+    "signin.message": "कहानियों को पसंद करने, रेटिंग देने, टिप्पणी करने और प्रोफ़ाइल रखने के लिए साइन इन करें।",
+    "signin.google": "Google के साथ जारी रखें",
+    "signin.connecting": "Google से कनेक्ट हो रहा है...",
+    "signin.error": "साइन इन नहीं हो सका। कृपया फिर से कोशिश करें।",
+    "signin.agreement": "साइन इन करके आप {terms} और {privacy} से सहमत होते हैं।",
+    "signin.terms": "उपयोग की शर्तों",
+    "signin.privacy": "गोपनीयता नीति"
+  },
+  "ru": {
+    "common.close": "Закрыть",
+    "signin.message": "Войдите, чтобы отмечать понравившиеся истории, оценивать их, оставлять комментарии и пользоваться профилем.",
+    "signin.google": "Продолжить с Google",
+    "signin.connecting": "Подключение к Google...",
+    "signin.error": "Не удалось войти. Попробуйте ещё раз.",
+    "signin.agreement": "Входя в аккаунт, вы принимаете {terms} и {privacy}.",
+    "signin.terms": "Условия использования",
+    "signin.privacy": "Политику конфиденциальности"
+  }
+}

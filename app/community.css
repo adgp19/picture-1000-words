@@ -1,4 +1,13 @@
-.authbar{position:absolute;top:12px;right:16px;display:flex;gap:8px;align-items:center;font-family:'Special Elite','Courier New',monospace;font-size:.8rem}
+.authbar {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: .8rem;
+}
 .authbar a,.authbar button{color:#f2f2f2;border:1px solid #888;background:none;padding:5px 12px;border-radius:2px;text-decoration:none;font:inherit;letter-spacing:1px;cursor:pointer}
 .authbar a:hover,.authbar button:hover:not(:disabled),.authbar a.on{background:#f2f2f2;color:#1c1c1c;border-color:#f2f2f2}
 button.linkbtn{background:none;border:0;padding:0;margin:0;color:inherit;text-decoration:underline;letter-spacing:0;font-size:inherit;cursor:pointer}
@@ -26,7 +35,12 @@ button.starbtn:hover:not(:disabled){background:none;color:var(--accent)}
 .comment .cname{font-weight:700;color:var(--ink)}
 .comment .cbody{white-space:pre-wrap;margin:6px 0 0;overflow-wrap:anywhere}
 .comment.reply{border-top:0;padding:10px 0 4px}
-.replies{margin:8px 0 0 10px;padding-left:14px;border-left:2px solid var(--line)}
+.replies {
+  margin-block-start: 8px;
+  margin-inline-start: 10px;
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid var(--line);
+}
 .replybox{margin:10px 0 4px}
 .replybox textarea{min-height:70px}
 .cmodal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -162,7 +176,7 @@ button.starbtn:hover:not(:disabled){background:none;color:var(--accent)}
 
 .admin-comment {
   background: rgba(120, 100, 70, 0.08);
-  border-left: 3px solid rgba(120, 100, 70, 0.5);
+  border-inline-start: 3px solid rgba(120, 100, 70, 0.5);
   padding: 16px;
   margin: 16px 0;
   white-space: pre-wrap;
@@ -202,7 +216,7 @@ button.starbtn:hover:not(:disabled){background:none;color:var(--accent)}
 .admin-link {
   font-size: 13px;
   text-decoration: underline;
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 
 #admin .admin-danger {
@@ -373,5 +387,406 @@ button.starbtn:hover:not(:disabled){background:none;color:var(--accent)}
 
   .gallery-clear {
     width: 100%;
+  }
+}
+
+/* Multilingual authentication bar */
+
+.authbar {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+
+.authbar a,
+.authbar button {
+  white-space: nowrap;
+}
+
+.authbar[dir="rtl"] {
+  direction: rtl;
+}
+
+@media (max-width: 650px) {
+  .authbar {
+    position: static;
+    justify-content: center;
+    max-width: 100%;
+    margin: 12px auto;
+    gap: 6px;
+  }
+
+  .authbar a,
+  .authbar button {
+    font-size: 11px;
+  }
+}
+
+/* Multilingual community modals */
+
+.cmodal[dir="rtl"] .cbox {
+  direction: rtl;
+  text-align: right;
+}
+
+.cmodal[dir="rtl"] .cx {
+  float: left;
+}
+
+.cbox .wide {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Multilingual gallery */
+
+.gallery-toolbar label {
+  overflow-wrap: anywhere;
+}
+
+.gallery-clear {
+  white-space: normal;
+}
+
+.gallery-dynamic[dir="rtl"] {
+  direction: rtl;
+}
+
+.gallery-dynamic[dir="rtl"] .gallery-toolbar {
+  text-align: right;
+}
+
+.gallery-dynamic[dir="rtl"] .card {
+  text-align: right;
+}
+
+.gallery-dynamic[dir="rtl"] .shead {
+  text-align: right;
+}
+
+.gallery-dynamic .card b,
+.gallery-dynamic .card em,
+.gallery-dynamic .cstats {
+  overflow-wrap: anywhere;
+}
+
+.gallery-dynamic .card small {
+  white-space: normal;
+}
+
+/* Multilingual reader profile */
+
+#profile[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+}
+
+#profile .pf-name {
+  flex-wrap: wrap;
+}
+
+#profile .pf-name input {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#profile .pf-name button {
+  white-space: normal;
+}
+
+#profile .pf-list {
+  padding-inline-start: 20px;
+}
+
+#profile .pf-list li {
+  overflow-wrap: anywhere;
+}
+
+#profile p {
+  overflow-wrap: anywhere;
+}
+
+#profile a[dir="ltr"] {
+  unicode-bidi: isolate;
+}
+
+@media (max-width: 650px) {
+  #profile .pf-name input {
+    flex: 1 1 100%;
+  }
+
+  #profile .pf-name button {
+    width: 100%;
+  }
+}
+
+/* Multilingual story reader and reactions */
+
+#reactions[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+}
+
+#reactions .rx-actions {
+  flex-wrap: wrap;
+}
+
+#reactions button.react {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+}
+
+#reactions .stars {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+#entry .meta {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#entry .byline,
+#entry figcaption {
+  overflow-wrap: anywhere;
+}
+
+#entry .story p[dir="auto"] {
+  text-align: start;
+}
+
+#entry nav button,
+#entry .back {
+  white-space: normal;
+}
+
+@media (max-width: 650px) {
+  #reactions .rx-actions {
+    gap: 12px;
+  }
+
+  #entry .meta {
+    row-gap: 6px;
+  }
+
+  #entry nav button {
+    max-width: 48%;
+    overflow-wrap: anywhere;
+  }
+}
+
+#reactions .rx-actions > span {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#reactions .rx-actions .rx-note {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#reactions .like-label {
+  display: inline-block;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Keep gallery card like counts together */
+
+.card .cstats .card-likes {
+  display: inline-block;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* Multilingual comments and reporting */
+
+#rx-comments[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+}
+
+#rx-comments .chead,
+#rx-comments .crow {
+  flex-wrap: wrap;
+}
+
+#rx-comments .chead button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#rx-comments .crow button {
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+#rx-comments .cname,
+#rx-comments .cbody {
+  overflow-wrap: anywhere;
+}
+
+#rx-comments .cbody {
+  text-align: start;
+}
+
+#rx-comments textarea,
+#report-reason {
+  text-align: start;
+}
+
+#rx-comments .cbox {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+#rx-comments .cbox button.wide {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+  #rx-comments .crow {
+    gap: 8px;
+  }
+
+  #rx-comments .chead {
+    gap: 6px;
+  }
+
+  #rx-comments .replies {
+    margin-inline-start: 8px;
+    padding-inline-start: 8px;
+    }
+}
+
+/* Multilingual administrator dashboard */
+
+#admin[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+}
+
+#admin .admin-stat {
+  min-width: 0;
+}
+
+#admin .admin-stat span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#admin .admin-toolbar,
+#admin .admin-tabs,
+#admin .admin-card-header,
+#admin .admin-actions {
+  flex-wrap: wrap;
+}
+
+#admin .admin-card-header h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#admin .admin-report-count,
+#admin .admin-action-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+#admin .admin-toolbar button,
+#admin .admin-actions button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+#admin .admin-meta,
+#admin .admin-comment,
+#admin .admin-reason {
+  overflow-wrap: anywhere;
+}
+
+#admin .admin-comment[dir="auto"],
+#admin .admin-reason p[dir="auto"] {
+  text-align: start;
+}
+
+@media (max-width: 650px) {
+  #admin .admin-toolbar,
+  #admin .admin-tabs,
+  #admin .admin-actions {
+    gap: 8px;
+  }
+
+  #admin .admin-actions button {
+    flex: 1 1 140px;
+  }
+}
+
+/* Responsive community layout corrections */
+
+.cbox {
+  box-sizing: border-box;
+  min-width: 0;
+  max-height: calc(100dvh - 32px);
+  overflow-wrap: anywhere;
+}
+
+#profile .pf-name input,
+#profile .pf-name button {
+  box-sizing: border-box;
+}
+
+#profile .pf-name button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.authbar a,
+.authbar button {
+  box-sizing: border-box;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+  .cbox {
+    padding: 18px;
+  }
+
+  #rx-comments .crow > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #rx-comments .crow .rx-note {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Authentication bar responsive positioning */
+
+.authbar {
+  max-width: calc(100% - 32px);
+}
+
+@media (max-width: 768px) {
+  .authbar {
+    position: static;
+    justify-content: center;
+    max-width: 100%;
+    margin: 12px auto;
+    flex-wrap: wrap;
   }
 }

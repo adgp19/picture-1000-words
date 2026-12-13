@@ -1,17 +1,38 @@
 "use client";
 
 import { useState } from "react";
+
 import { useAuth } from "@/contexts/AuthContext";
+import { useAdmin } from "@/contexts/AdminContext";
+import { useTranslation } from "@/contexts/useTranslation";
+
 import SignInModal from "./SignInModal";
 import SiteLink from "@/components/SiteLink";
-import { useAdmin } from "@/contexts/AdminContext";
 
 export default function AuthBar() {
-  const { user, authReady, signOut } = useAuth();
-  const { isAdmin, adminReady } = useAdmin();
+  const {
+    user,
+    authReady,
+    signOut,
+  } = useAuth();
 
-  const [showModal, setShowModal] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const {
+    isAdmin,
+    adminReady,
+  } = useAdmin();
+
+  const {
+    t,
+    language,
+    languageReady,
+    direction,
+  } = useTranslation();
+
+  const [showModal, setShowModal] =
+    useState(false);
+
+  const [busy, setBusy] =
+    useState(false);
 
   async function handleSignOut() {
     setBusy(true);
@@ -19,27 +40,40 @@ export default function AuthBar() {
     try {
       const { error } = await signOut();
 
-      if (error) {
-        window.alert(error.message);
-      }
+      if (error) throw error;
     } catch (error) {
-      window.alert(error.message);
+      console.error(
+        "Sign out failed:",
+        error.message
+      );
+
+      window.alert(
+        t("auth.signOutError")
+      );
     } finally {
       setBusy(false);
     }
   }
 
+  if (!languageReady) {
+    return null;
+  }
+
   if (!authReady) {
     return (
-        <div
+      <div
         id="authbar"
         className="authbar notranslate"
         translate="no"
-        >
-        <button disabled>Loading account...</button>
-        </div>
+        lang={language}
+        dir={direction}
+      >
+        <button disabled>
+          {t("auth.loading")}
+        </button>
+      </div>
     );
-    }
+  }
 
   return (
     <>
@@ -47,15 +81,18 @@ export default function AuthBar() {
         id="authbar"
         className="authbar notranslate"
         translate="no"
+        lang={language}
+        dir={direction}
       >
         {user ? (
           <>
             <SiteLink href="/profile">
-              My profile
+              {t("auth.myProfile")}
             </SiteLink>
+
             {adminReady && isAdmin && (
               <SiteLink href="/admin">
-                Admin
+                {t("auth.admin")}
               </SiteLink>
             )}
 
@@ -63,12 +100,16 @@ export default function AuthBar() {
               disabled={busy}
               onClick={handleSignOut}
             >
-              Sign out
+              {busy
+                ? t("auth.signingOut")
+                : t("auth.signOut")}
             </button>
           </>
         ) : (
-          <button onClick={() => setShowModal(true)}>
-            Sign in
+          <button
+            onClick={() => setShowModal(true)}
+          >
+            {t("auth.signIn")}
           </button>
         )}
       </div>

@@ -1,13 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "@/contexts/useTranslation";
 
 export default function ReportModal({
   onClose,
   onSubmit,
   busy,
 }) {
+  const {
+    t,
+    language,
+    direction,
+  } = useTranslation();
+
   const [reason, setReason] = useState("");
+
+  const numberFormat =
+    new Intl.NumberFormat(language);
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -21,6 +31,8 @@ export default function ReportModal({
     <div
       className="cmodal notranslate"
       translate="no"
+      lang={language}
+      dir={direction}
       onClick={() => {
         if (!busy) onClose();
       }}
@@ -30,12 +42,14 @@ export default function ReportModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="report-title"
-        onClick={(event) => event.stopPropagation()}
+        onClick={event =>
+          event.stopPropagation()
+        }
       >
         <button
           type="button"
           className="cx"
-          aria-label="Close"
+          aria-label={t("common.close")}
           disabled={busy}
           onClick={onClose}
         >
@@ -43,39 +57,42 @@ export default function ReportModal({
         </button>
 
         <h3 id="report-title">
-          Report comment
+          {t("report.title")}
         </h3>
 
         <p>
-          Report this comment if you believe it
-          violates our community standards.
+          {t("report.description")}
         </p>
 
         <form onSubmit={handleSubmit}>
           <label htmlFor="report-reason">
-            Reason (optional)
+            {t("report.reason")}
           </label>
 
           <textarea
             id="report-reason"
             className="report-reason"
-            placeholder="Tell us why you are reporting this comment..."
+            dir="auto"
+            placeholder={t("report.placeholder")}
             maxLength={500}
             value={reason}
             disabled={busy}
-            onChange={(event) =>
+            onChange={event =>
               setReason(event.target.value)
             }
           />
 
           <p className="rx-note">
-            {reason.length} / 500 characters
+            {t("common.characters", {
+              count: numberFormat.format(
+                reason.length
+              ),
+              max: numberFormat.format(500),
+            })}
           </p>
 
           <p className="rx-note">
-            Reports are reviewed by an administrator.
-            Reporting does not automatically remove
-            a comment.
+            {t("report.review")}
           </p>
 
           <button
@@ -83,7 +100,9 @@ export default function ReportModal({
             className="wide"
             disabled={busy}
           >
-            {busy ? "Submitting..." : "Submit report"}
+            {busy
+              ? t("report.submitting")
+              : t("report.submit")}
           </button>
 
           <button
@@ -92,7 +111,7 @@ export default function ReportModal({
             disabled={busy}
             onClick={onClose}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
         </form>
       </div>

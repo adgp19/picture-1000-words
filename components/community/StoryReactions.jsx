@@ -1,15 +1,41 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import {
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
+
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "@/contexts/useTranslation";
+
 import SignInModal from "./SignInModal";
 import StoryComments from "./StoryComments";
 
 export default function StoryReactions({ slug }) {
-  const { supabase, user, authReady } = useAuth();
+  const {
+    supabase,
+    user,
+    authReady,
+  } = useAuth();
+
+  const {
+    t,
+    language,
+    direction,
+  } = useTranslation();
 
   if (!authReady) {
-    return <p>Loading reactions...</p>;
+    return (
+      <p
+        className="notranslate"
+        translate="no"
+        lang={language}
+        dir={direction}
+      >
+        {t("reactions.loading")}
+      </p>
+    );
   }
 
   return (
@@ -23,6 +49,12 @@ export default function StoryReactions({ slug }) {
 }
 
 function ReactionContent({ slug, user, supabase }) {
+  const {
+    t,
+    language,
+    direction,
+  } = useTranslation();
+
   const [stats, setStats] = useState({
     likes: 0,
     avg: null,
@@ -35,45 +67,65 @@ function ReactionContent({ slug, user, supabase }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [signInMessage, setSignInMessage] = useState("");
+  const [signInMessage, setSignInMessage] =
+    useState("");
 
-  async function loadReactions() {
-    const statsResult = await supabase.rpc("story_stats");
+  const userId = user?.id;
+
+  const numberFormat =
+    new Intl.NumberFormat(language);
+
+  const ratingFormat =
+    new Intl.NumberFormat(language, {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
+
+  const loadReactions = useCallback(async () => {
+    const statsResult =
+      await supabase.rpc("story_stats");
 
     if (statsResult.error) {
       throw statsResult.error;
     }
 
     const row = statsResult.data?.find(
-      (item) => item.story === slug
+      item => item.story === slug
     );
 
     let personalLike = false;
     let personalRating = 0;
 
-    if (user) {
+    if (userId) {
       const [likeResult, ratingResult] =
         await Promise.all([
           supabase
             .from("likes")
             .select("story")
             .eq("story", slug)
-            .eq("user_id", user.id)
+            .eq("user_id", userId)
             .maybeSingle(),
 
           supabase
             .from("ratings")
             .select("stars")
             .eq("story", slug)
-            .eq("user_id", user.id)
+            .eq("user_id", userId)
             .maybeSingle(),
         ]);
 
-      if (likeResult.error) throw likeResult.error;
-      if (ratingResult.error) throw ratingResult.error;
+      if (likeResult.error) {
+        throw likeResult.error;
+      }
+
+      if (ratingResult.error) {
+        throw ratingResult.error;
+      }
 
       personalLike = Boolean(likeResult.data);
-      personalRating = ratingResult.data?.stars ?? 0;
+
+      personalRating =
+        ratingResult.data?.stars ?? 0;
     }
 
     return {
@@ -88,7 +140,7 @@ function ReactionContent({ slug, user, supabase }) {
       liked: personalLike,
       rating: personalRating,
     };
-  }
+  }, [supabase, slug, userId]);
 
   function applyReactions(result) {
     setStats(result.stats);
@@ -100,24 +152,37 @@ function ReactionContent({ slug, user, supabase }) {
     let active = true;
 
     loadReactions()
-      .then((result) => {
-        if (active) applyReactions(result);
+      .then(result => {
+        if (active) {
+          applyReactions(result);
+        }
       })
-      .catch((error) => {
-        if (active) setError(error.message);
+      .catch(error => {
+        if (active) {
+          console.error(
+            "Loading reactions failed:",
+            error.message
+          );
+
+          setError("reactions.loadError");
+        }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       });
 
     return () => {
       active = false;
     };
-  }, [supabase, slug, user?.id]);
+  }, [loadReactions]);
 
   async function toggleLike() {
-    if (!user) {
-      setSignInMessage("Sign in to like stories.");
+    if (!userId) {
+      setSignInMessage(
+        "reactions.signInLike"
+      );
       return;
     }
 
@@ -134,34 +199,44 @@ function ReactionContent({ slug, user, supabase }) {
           .from("likes")
           .delete()
           .eq("story", slug)
-          .eq("user_id", user.id);
+          .eq("user_id", userId);
       } else {
         result = await supabase
           .from("likes")
           .insert({
             story: slug,
-            user_id: user.id,
+            user_id: userId,
           });
       }
 
       if (
         result.error &&
-        !(result.error.code === "23505" && !liked)
+        !(
+          result.error.code === "23505" &&
+          !liked
+        )
       ) {
         throw result.error;
       }
 
       applyReactions(await loadReactions());
     } catch (error) {
-      setError(error.message);
+      console.error(
+        "Like update failed:",
+        error.message
+      );
+
+      setError("reactions.likeError");
     } finally {
       setBusy(false);
     }
   }
 
   async function updateRating(stars) {
-    if (!user) {
-      setSignInMessage("Sign in to rate stories.");
+    if (!userId) {
+      setSignInMessage(
+        "reactions.signInRate"
+      );
       return;
     }
 
@@ -178,13 +253,13 @@ function ReactionContent({ slug, user, supabase }) {
           .from("ratings")
           .delete()
           .eq("story", slug)
-          .eq("user_id", user.id);
+          .eq("user_id", userId);
       } else {
         result = await supabase
           .from("ratings")
           .upsert(
             {
-              user_id: user.id,
+              user_id: userId,
               story: slug,
               stars,
             },
@@ -194,11 +269,18 @@ function ReactionContent({ slug, user, supabase }) {
           );
       }
 
-      if (result.error) throw result.error;
+      if (result.error) {
+        throw result.error;
+      }
 
       applyReactions(await loadReactions());
     } catch (error) {
-      setError(error.message);
+      console.error(
+        "Rating update failed:",
+        error.message
+      );
+
+      setError("reactions.ratingError");
     } finally {
       setBusy(false);
     }
@@ -209,11 +291,16 @@ function ReactionContent({ slug, user, supabase }) {
       id="reactions"
       className="notranslate"
       translate="no"
+      lang={language}
+      dir={direction}
     >
       {loading ? (
-        <p>Loading reactions...</p>
+        <p>{t("reactions.loading")}</p>
       ) : (
-        <div id="rx-actions" className="rx-actions">
+        <div
+          id="rx-actions"
+          className="rx-actions"
+        >
           <button
             type="button"
             className={`react${liked ? " on" : ""}`}
@@ -221,27 +308,32 @@ function ReactionContent({ slug, user, supabase }) {
             disabled={busy}
             onClick={toggleLike}
           >
-            {liked ? "♥ Liked" : "♡ Like"}
-            {" · "}
-            {stats.likes}
+            <span className="like-label">
+              {`${liked ? "♥" : "♡"} ${t(
+                liked
+                  ? "reactions.liked"
+                  : "reactions.like"
+              )} · ${numberFormat.format(stats.likes)}`}
+            </span>
           </button>
 
           <span>
             <span
               className="stars"
               role="group"
-              aria-label="Your rating"
+              aria-label={t("reactions.yourRating")}
+              dir="ltr"
             >
-              {[1, 2, 3, 4, 5].map((stars) => (
+              {[1, 2, 3, 4, 5].map(stars => (
                 <button
                   key={stars}
                   type="button"
                   className={`starbtn${
                     stars <= rating ? " on" : ""
                   }`}
-                  aria-label={`Rate ${stars} ${
-                    stars === 1 ? "star" : "stars"
-                  }`}
+                  aria-label={t("profile.stars", {
+                    count: numberFormat.format(stars),
+                  })}
                   aria-pressed={rating === stars}
                   disabled={busy}
                   onClick={() => updateRating(stars)}
@@ -252,35 +344,48 @@ function ReactionContent({ slug, user, supabase }) {
             </span>
 
             <div className="rx-note">
-              {rating > 0 &&
-                `You rated this ${rating}. `}
+              {rating > 0 && (
+                <>
+                  {t("reactions.rated", {
+                    count: numberFormat.format(rating),
+                  })}
 
-              {stats.count > 0 && stats.avg !== null
-                ? `${stats.avg.toFixed(1)} average · ${
-                    stats.count
-                  } ${
-                    stats.count === 1
-                      ? "rating"
-                      : "ratings"
-                  }`
-                : "No ratings yet"}
+                  {" "}
+                </>
+              )}
+
+              {stats.count > 0 &&
+              stats.avg !== null
+                ? t("reactions.average", {
+                    average: ratingFormat.format(
+                      stats.avg
+                    ),
+                    count: numberFormat.format(
+                      stats.count
+                    ),
+                  })
+                : t("card.noRatings")}
             </div>
           </span>
         </div>
       )}
 
       {error && (
-        <p className="rx-note" role="alert">
-          {error}
+        <p
+          className="rx-note"
+          role="alert"
+        >
+          {t(error)}
         </p>
       )}
 
       {signInMessage && !user && (
         <SignInModal
-          message={signInMessage}
+          message={t(signInMessage)}
           onClose={() => setSignInMessage("")}
         />
       )}
+
       <StoryComments slug={slug} />
     </section>
   );

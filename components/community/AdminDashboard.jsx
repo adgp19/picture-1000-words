@@ -4,8 +4,9 @@ import { useState } from "react";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useAdmin } from "@/contexts/AdminContext";
-import ModerationPanel from "@/components/community/ModerationPanel";
+import { useTranslation } from "@/contexts/useTranslation";
 
+import ModerationPanel from "@/components/community/ModerationPanel";
 import SignInModal from "@/components/community/SignInModal";
 import SiteLink from "@/components/SiteLink";
 
@@ -18,45 +19,49 @@ export default function AdminDashboard() {
     adminError,
   } = useAdmin();
 
+  const {
+    t,
+    language,
+    direction,
+  } = useTranslation();
+
   const [showSignIn, setShowSignIn] = useState(false);
+
+  const sectionProps = {
+    id: "admin",
+    className: "notranslate",
+    translate: "no",
+    lang: language,
+    dir: direction,
+  };
 
   if (!authReady || !adminReady) {
     return (
-      <section
-        id="admin"
-        className="notranslate"
-        translate="no"
-      >
-        <h2>Moderation dashboard</h2>
-        <p>Checking administrator access...</p>
+      <section {...sectionProps}>
+        <h2>{t("admin.title")}</h2>
+        <p>{t("admin.checking")}</p>
       </section>
     );
   }
 
   if (!user) {
     return (
-      <section
-        id="admin"
-        className="notranslate"
-        translate="no"
-      >
-        <h2>Administrator sign in</h2>
+      <section {...sectionProps}>
+        <h2>{t("admin.signIn")}</h2>
 
-        <p>
-          Sign in with an administrator account
-          to access this page.
-        </p>
+        <p>{t("admin.signInMessage")}</p>
 
         <button
+          type="button"
           className="react"
           onClick={() => setShowSignIn(true)}
         >
-          Sign in
+          {t("auth.signIn")}
         </button>
 
         {showSignIn && (
           <SignInModal
-            message="Sign in to access the moderation dashboard."
+            message={t("admin.signInMessage")}
             onClose={() => setShowSignIn(false)}
           />
         )}
@@ -66,20 +71,13 @@ export default function AdminDashboard() {
 
   if (adminError) {
     return (
-      <section
-        id="admin"
-        className="notranslate"
-        translate="no"
-      >
-        <h2>Unable to verify access</h2>
+      <section {...sectionProps}>
+        <h2>{t("admin.verifyError")}</h2>
 
-        <p>
-          Administrator permissions could not
-          be verified. Please try again later.
-        </p>
+        <p>{t("admin.verifyMessage")}</p>
 
         <SiteLink href="/">
-          Return to homepage
+          {t("admin.home")}
         </SiteLink>
       </section>
     );
@@ -87,36 +85,24 @@ export default function AdminDashboard() {
 
   if (!isAdmin) {
     return (
-      <section
-        id="admin"
-        className="notranslate"
-        translate="no"
-      >
-        <h2>Access denied</h2>
+      <section {...sectionProps}>
+        <h2>{t("admin.denied")}</h2>
 
-        <p>
-          You do not have permission to access
-          the moderation dashboard.
-        </p>
+        <p>{t("admin.deniedMessage")}</p>
 
         <SiteLink href="/">
-          Return to homepage
+          {t("admin.home")}
         </SiteLink>
       </section>
     );
   }
 
   return (
-    <section
-      id="admin"
-      className="notranslate"
-      translate="no"
-    >
-      <h2>Moderation dashboard</h2>
+    <section {...sectionProps}>
+      <h2>{t("admin.title")}</h2>
 
       <p className="admin-subtitle">
-        Manage reported comments and review
-        moderation history.
+        {t("admin.subtitle")}
       </p>
 
       <ModerationPanel key={user.id} />

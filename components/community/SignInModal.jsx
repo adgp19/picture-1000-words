@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "@/contexts/useTranslation";
 import SiteLink from "@/components/SiteLink";
 
 export default function SignInModal({
@@ -10,32 +11,76 @@ export default function SignInModal({
 }) {
   const { signInWithGoogle } = useAuth();
 
+  const {
+    t,
+    language,
+    direction,
+  } = useTranslation();
+
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function handleGoogleSignIn() {
     setBusy(true);
-    setStatus("Connecting to Google...");
+    setStatus("signin.connecting");
 
     try {
       const { error } = await signInWithGoogle();
 
-      if (error) {
-        setStatus(error.message);
-        setBusy(false);
-      }
+      if (error) throw error;
     } catch (error) {
-      setStatus(error.message);
+      console.error(
+        "Google sign-in failed:",
+        error.message
+      );
+
+      setStatus("signin.error");
       setBusy(false);
     }
+  }
+
+  function renderAgreement() {
+    const agreement = t("signin.agreement");
+
+    return agreement
+      .split(/(\{terms\}|\{privacy\})/g)
+      .map((part, index) => {
+        if (part === "{terms}") {
+          return (
+            <SiteLink
+              key={index}
+              href="/terms"
+            >
+              {t("signin.terms")}
+            </SiteLink>
+          );
+        }
+
+        if (part === "{privacy}") {
+          return (
+            <SiteLink
+              key={index}
+              href="/privacy"
+            >
+              {t("signin.privacy")}
+            </SiteLink>
+          );
+        }
+
+        return part;
+      });
   }
 
   return (
     <div
       className="cmodal notranslate"
       translate="no"
+      lang={language}
+      dir={direction}
       onClick={(event) => {
-        if (event.target === event.currentTarget) {
+        if (
+          event.target === event.currentTarget
+        ) {
           onClose();
         }
       }}
@@ -48,17 +93,18 @@ export default function SignInModal({
       >
         <button
           className="cx"
-          aria-label="Close"
+          aria-label={t("common.close")}
           onClick={onClose}
         >
           ×
         </button>
 
-        <h3 id="signin-title">Sign in</h3>
+        <h3 id="signin-title">
+          {t("auth.signIn")}
+        </h3>
 
         <p>
-          {message ||
-            "Sign in to like and rate stories, comment, and keep a profile."}
+          {message || t("signin.message")}
         </p>
 
         <button
@@ -66,21 +112,18 @@ export default function SignInModal({
           disabled={busy}
           onClick={handleGoogleSignIn}
         >
-          Continue with Google
+          {t("signin.google")}
         </button>
 
-        <div className="cstatus" role="status">
-          {status}
+        <div
+          className="cstatus"
+          role="status"
+        >
+          {status ? t(status) : ""}
         </div>
 
         <p className="cstatus">
-          By signing in you agree to the{" "}
-          <SiteLink href="/terms">Terms</SiteLink>
-          {" "}and{" "}
-          <SiteLink href="/privacy">
-            Privacy Policy
-          </SiteLink>
-          .
+          {renderAgreement()}
         </p>
       </div>
     </div>

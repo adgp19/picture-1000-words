@@ -15,7 +15,7 @@ import {
 } from "@/lib/gallery";
 
 import { getTranslation } from "@/lib/translations";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useTranslation } from "@/contexts/useTranslation";
 import { useGalleryStats } from "@/contexts/useGalleryStats";
 
 import StoryCard from "@/components/StoryCard";
@@ -30,7 +30,11 @@ export default function Gallery() {
   const [translationResult, setTranslationResult] =
     useState(null);
 
-  const { language } = useLanguage();
+  const {
+    t,
+    language,
+    direction,
+  } = useTranslation();
 
   const {
     stats,
@@ -38,6 +42,10 @@ export default function Gallery() {
     loading: statsLoading,
     error: statsError,
   } = useGalleryStats();
+
+  const numberFormat = new Intl.NumberFormat(
+    language
+  );
 
   // Load original story word counts.
 
@@ -119,12 +127,12 @@ export default function Gallery() {
     };
   }, [language]);
 
+  // Apply search, category and sorting options.
+
   const translatedTitles =
     translationResult?.language === language
       ? translationResult.titles
       : {};
-
-  // Apply search, category and sorting options.
 
   const visibleEntries = filterAndSortStories({
     query,
@@ -159,8 +167,8 @@ export default function Gallery() {
       return (
         <p className="empty">
           {categoryExists
-            ? "No stories match your search."
-            : "Nothing here yet."}
+            ? t("gallery.noMatch")
+            : t("gallery.empty")}
         </p>
       );
     }
@@ -187,6 +195,8 @@ export default function Gallery() {
       <div
         className="gallery-dynamic notranslate"
         translate="no"
+        lang={language}
+        dir={direction}
       >
         <p
           className="lead"
@@ -194,25 +204,35 @@ export default function Gallery() {
           aria-live="polite"
         >
           {query.trim() || category !== "all"
-            ? `${visibleEntries.length} of ${ENTRIES.length} stories`
-            : `${ENTRIES.length} ${
-                ENTRIES.length === 1
-                  ? "story"
-                  : "stories"
-              } so far`}
+            ? t("gallery.matches", {
+                count: numberFormat.format(
+                  visibleEntries.length
+                ),
+                total: numberFormat.format(
+                  ENTRIES.length
+                ),
+              })
+            : t("gallery.total", {
+                count: numberFormat.format(
+                  ENTRIES.length
+                ),
+              })}
         </p>
 
         <div className="gallery-toolbar">
 
           <div className="gallery-search">
             <label htmlFor="gsearch">
-              Search stories
+              {t("gallery.search")}
             </label>
 
             <input
               id="gsearch"
               type="search"
-              placeholder="Search by title or author"
+              dir="auto"
+              placeholder={t(
+                "gallery.placeholder"
+              )}
               value={query}
               onChange={event =>
                 setQuery(event.target.value)
@@ -222,7 +242,7 @@ export default function Gallery() {
 
           <div className="gallery-control">
             <label htmlFor="gcategory">
-              Category
+              {t("gallery.category")}
             </label>
 
             <select
@@ -237,7 +257,9 @@ export default function Gallery() {
                   key={option.value}
                   value={option.value}
                 >
-                  {option.label}
+                  {t(
+                    `gallery.${option.value}`
+                  )}
                 </option>
               ))}
             </select>
@@ -245,7 +267,7 @@ export default function Gallery() {
 
           <div className="gallery-control">
             <label htmlFor="gsort">
-              Sort by
+              {t("gallery.sort")}
             </label>
 
             <select
@@ -260,14 +282,17 @@ export default function Gallery() {
                   key={option.value}
                   value={option.value}
                   disabled={
-                    (statsLoading || Boolean(statsError)) &&
+                    (statsLoading ||
+                      Boolean(statsError)) &&
                     (
                       option.value === "rated" ||
                       option.value === "liked"
                     )
                   }
                 >
-                  {option.label}
+                  {t(
+                    `gallery.${option.value}`
+                  )}
                 </option>
               ))}
             </select>
@@ -279,28 +304,27 @@ export default function Gallery() {
             onClick={clearFilters}
             disabled={!hasFilters}
           >
-            Clear filters
+            {t("gallery.clear")}
           </button>
 
         </div>
 
         {statsLoading && (
           <p className="rx-note">
-            Loading story statistics...
+            {t("gallery.loadingStats")}
           </p>
         )}
 
         {statsError && (
           <p className="rx-note">
-            Rating and popularity sorting
-            are temporarily unavailable.
+            {t("gallery.statsError")}
           </p>
         )}
 
         {category !== "nonfiction" && (
           <>
             <h3 className="shead">
-              Fiction
+              {t("gallery.fiction")}
             </h3>
 
             <div
@@ -315,7 +339,7 @@ export default function Gallery() {
         {category !== "fiction" && (
           <>
             <h3 className="shead">
-              Nonfiction
+              {t("gallery.nonfiction")}
             </h3>
 
             <div
