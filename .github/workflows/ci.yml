@@ -54,6 +54,7 @@ jobs:
           done
           node --input-type=module -e 'import fs from "node:fs"; for (const file of fs.readdirSync("lighthouse-results")) { const r=JSON.parse(fs.readFileSync("lighthouse-results/"+file)); console.log("LIGHTHOUSE",file,JSON.stringify(Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score])))); }'
           node --input-type=module -e 'import fs from "node:fs"; for (const file of fs.readdirSync("lighthouse-results")) { const r=JSON.parse(fs.readFileSync("lighthouse-results/"+file)); for (const [id,a] of Object.entries(r.audits)) if (a.score !== null && a.score < 1 && ["numeric","binary","metricSavings","opportunity"].includes(a.scoreDisplayMode)) console.log("LH DETAIL",file,id,a.score,a.displayValue ?? "",JSON.stringify((a.details?.items ?? []).slice(0,3).map(x=>({node:x.node?.selector,url:x.url,wastedMs:x.wastedMs,wastedBytes:x.wastedBytes})))); }'
+          node --input-type=module -e 'import fs from "node:fs"; for (const file of fs.readdirSync("lighthouse-results")) { const r=JSON.parse(fs.readFileSync("lighthouse-results/"+file)); for (const id of ["errors-in-console","inspector-issues","image-delivery-insight"]) { const a=r.audits[id]; if(a?.score !== null && a?.score < 1) console.log("LH INSPECT",file,id,JSON.stringify(a.details?.items ?? []).slice(0,12000)); } }'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
