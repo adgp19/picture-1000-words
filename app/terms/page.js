@@ -21,7 +21,7 @@ export default function LegalPage() {
 </ul>
 
 <h2>3. Accounts</h2>
-<p>You may need an account to like, rate or comment. You are responsible for your account and for what is done with it. Please give accurate information and do not share your sign-in. You can ask us to delete your account at any time; see the <a href="/privacy">Privacy Policy</a>.</p>
+<p>You may need an account to like, rate or comment. You are responsible for your account and for what is done with it. Please give accurate information and do not share your sign-in. Choose a unique display name. You can delete your account from your profile when available or ask us to delete it at any time; see the <a href="/privacy">Privacy Policy</a>.</p>
 
 <h2>4. Your comments</h2>
 <ul>

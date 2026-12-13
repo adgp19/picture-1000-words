@@ -790,3 +790,33 @@ button.starbtn:hover:not(:disabled){background:none;color:var(--accent)}
     flex-wrap: wrap;
   }
 }
+
+/* Account deletion */
+#profile .account-delete-button {
+  color: #a83232;
+  border-color: #a83232;
+  min-height: 44px;
+  white-space: normal;
+}
+#profile .account-delete-button:hover:not(:disabled) {
+  background: #a83232;
+  color: white;
+}
+#profile dialog {
+  box-sizing: border-box;
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  margin: auto;
+  padding: 24px;
+  background: #fffaf0;
+  color: #302820;
+  border: 1px solid #786446;
+  border-radius: 4px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+#profile dialog::backdrop { background: rgba(0,0,0,.55); }
+#profile dialog input { display: block; box-sizing: border-box; width: 100%; min-height: 44px; font: inherit; margin-block: 8px; }
+#profile dialog button { min-height: 44px; max-width: 100%; white-space: normal; margin-block: 4px; }
+#profile dialog [role="alert"] { color: #a83232; }
