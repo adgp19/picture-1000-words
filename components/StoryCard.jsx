@@ -58,7 +58,7 @@ export default function StoryCard({
           src={imagePath(entry)}
           alt={entry.alt || entry.title}
           fill
-          sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
+          sizes="(max-width: 450px) calc(100vw - 54px), (max-width: 680px) 45vw, 240px"
           loading="lazy"
         />
       </span>
