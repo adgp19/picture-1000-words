@@ -67,6 +67,8 @@ jobs:
           npx --yes supabase@3.6.0 start --workdir "$RUNNER_TEMP/backup-integration" --exclude realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > "$tmp/recovery-start.log" 2>&1
           db="$BACKUP_DB_URL"
           test "$(psql -X -At -v ON_ERROR_STOP=1 "$db" -c "SELECT to_regclass('public.backup_fixture') IS NULL")" = t
+          # Local recovery target only: temporarily grant access to the managed vector bucket table.
+          docker exec supabase_db_backup-integration psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -c 'GRANT INSERT ON storage.buckets_vectors TO postgres'
           psql -X -v ON_ERROR_STOP=1 "$db" --single-transaction -f "$tmp/decoded/roles.sql" -f "$tmp/decoded/schema.sql" -c 'SET session_replication_role = replica;' -f "$tmp/decoded/data.sql"
           psql -X -v ON_ERROR_STOP=1 "$db" --single-transaction -f "$tmp/decoded/history_schema.sql" -f "$tmp/decoded/history_data.sql"
           psql -X -v ON_ERROR_STOP=1 "$db" -c 'CREATE EXTENSION IF NOT EXISTS pg_cron'
@@ -75,6 +77,7 @@ jobs:
           test "$(psql -X -At -v ON_ERROR_STOP=1 "$db" -c "SELECT count(*) FROM supabase_migrations.schema_migrations WHERE version='202612130001'")" = 1
           test "$(psql -X -At -v ON_ERROR_STOP=1 "$db" -c "SELECT count(*) FROM pg_trigger WHERE tgrelid='auth.users'::regclass AND tgname IN ('on_auth_user_created','cleanup_deleted_account')")" = 2
           test "$(psql -X -At -v ON_ERROR_STOP=1 "$db" -c "SELECT count(*) FROM cron.job WHERE jobname='cleanup-comment-rate-events' AND active")" = 1
+          docker exec supabase_db_backup-integration psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -c 'REVOKE INSERT ON storage.buckets_vectors FROM postgres'
           echo 'Disposable recovery verified'
       - name: Stop isolated database
         if: always()
