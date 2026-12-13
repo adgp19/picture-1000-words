@@ -34,23 +34,27 @@ Never put a service-role key, secret key or access token in a NEXT_PUBLIC variab
 - `public/images/`: original photographs.
 - `public/translations/`: human story translations.
 - `lib/i18n/`: interface dictionaries.
-- `tests/`: browser regression and accessibility tests.
+- `scripts/`: story content validation, photograph mapping generation and translation validation.
+- `tests/`: catalog-driven browser regression and accessibility tests.
 
 ## Publishing a story
 
 1. Add the original UTF-8 text as `public/stories/<slug>.txt`, with blank lines between paragraphs.
 2. Add the photograph under `public/images/`.
 3. Append a catalog entry in `lib/stories.js` with file (slug), title, author, category, image, alt, credit and translations. Preserve existing slugs and ordering for old links.
-4. Add the corresponding static photo import and mapping in `components/StoryReader.jsx`.
-5. For a human translation, add `public/translations/<language>/<slug>.txt` with the translated title on the first line and story text below; register the translator in the catalog.
-6. Update the browser regression fixture for the new catalog entry and count.
-7. Validate, build and review the Vercel preview before publishing.
+4. For a human translation, add `public/translations/<language>/<slug>.txt` with the translated title on the first line and story text below; register the translator in the catalog.
+5. Run `npm run validate:stories`, then follow the verification steps below. Review the story, photograph, translation (if available), gallery card and Vercel preview before publishing.
 
-Word counts are calculated automatically. Photograph credits and permissions should be checked before publication.
+Word counts, static photograph imports, gallery counts, sitemap entries and browser story coverage are derived automatically from the catalog. No manual photograph imports or browser count updates are needed. Preserve existing slugs and ordering; append new entries to keep historical numbered links stable.
+
+The generated `lib/story-images.generated.js` is ignored by Git and recreated before `npm run dev`, `npm run lint` and `npm run build`. If the development server is already running when the catalog changes, run `npm run generate:story-images` or restart the server. Use the npm scripts rather than invoking Next.js directly.
+
+The content validator checks required metadata, unique URL-safe slugs, file existence, nonempty story text and declared translation files and credits. It does not establish copyright permission, translation accuracy or image quality. Review these manually before publication.
 
 ## Verification
 
 ```sh
+npm run validate:stories
 npm run validate:i18n
 npm run lint
 npm audit --audit-level=high
