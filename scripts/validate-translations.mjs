@@ -30,13 +30,13 @@ async function loadDictionary(language) {
 
   const source = await readFile(file, "utf8");
 
-  const module = await import(
+  const dictionaryModule = await import(
     `data:text/javascript;base64,${
       Buffer.from(source).toString("base64")
     }`
   );
 
-  return module.default;
+  return dictionaryModule.default;
 }
 
 function getPlaceholders(message) {
