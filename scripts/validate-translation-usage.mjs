@@ -22,13 +22,13 @@ const source = await readFile(
   "utf8"
 );
 
-const module = await import(
+const dictionaryModule = await import(
   `data:text/javascript;base64,${
     Buffer.from(source).toString("base64")
   }`
 );
 
-const dictionary = module.default;
+const dictionary = dictionaryModule.default;
 const availableKeys = new Set(
   Object.keys(dictionary)
 );
