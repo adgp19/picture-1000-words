@@ -18,10 +18,10 @@ jobs:
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           cache: npm
@@ -60,7 +60,7 @@ jobs:
           node --input-type=module -e 'import fs from "node:fs"; for (const file of fs.readdirSync("lighthouse-results")) { const r=JSON.parse(fs.readFileSync("lighthouse-results/"+file)); console.log("LIGHTHOUSE",file,JSON.stringify(Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score])))); }'
           node --input-type=module -e 'import fs from "node:fs"; for (const file of fs.readdirSync("lighthouse-results")) { const r=JSON.parse(fs.readFileSync("lighthouse-results/"+file)); for (const [id,a] of Object.entries(r.audits)) if (a.score !== null && a.score < 1 && ["numeric","binary","metricSavings","opportunity"].includes(a.scoreDisplayMode)) console.log("LH DETAIL",file,id,a.score,a.displayValue ?? "",JSON.stringify((a.details?.items ?? []).slice(0,3).map(x=>({node:x.node?.selector,url:x.url,wastedMs:x.wastedMs,wastedBytes:x.wastedBytes})))); }'
           node --input-type=module -e 'import fs from "node:fs"; for (const file of fs.readdirSync("lighthouse-results")) { const r=JSON.parse(fs.readFileSync("lighthouse-results/"+file)); for (const id of ["errors-in-console","inspector-issues","image-delivery-insight"]) { const a=r.audits[id]; if(a?.score !== null && a?.score < 1) console.log("LH INSPECT",file,id,JSON.stringify(a.details?.items ?? []).slice(0,12000)); } }'
-      - uses: actions/upload-artifact@v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: lighthouse-results
