@@ -19,7 +19,8 @@
     "profile.noRatings": "You haven't rated any stories yet.",
     "profile.stars": "{count} out of 5 stars",
     "profile.account": "Your account",
-    "profile.deletion": "To request deletion of your account and its associated data, email {email} from the address on your account."
+    "profile.deletion": "To request deletion of your account and its associated data, email {email} from the address on your account.",
+    "profile.nameTaken": "This display name is already taken. Please choose another."
   },
   "es": {
     "profile.title": "Tu perfil",
@@ -41,7 +42,8 @@
     "profile.noRatings": "Todavía no has valorado ninguna historia.",
     "profile.stars": "{count} de 5 estrellas",
     "profile.account": "Tu cuenta",
-    "profile.deletion": "Para solicitar la eliminación de tu cuenta y sus datos asociados, escribe a {email} desde la dirección de correo de tu cuenta."
+    "profile.deletion": "Para solicitar la eliminación de tu cuenta y sus datos asociados, escribe a {email} desde la dirección de correo de tu cuenta.",
+    "profile.nameTaken": "Este nombre visible ya está en uso. Elige otro."
   },
   "fr": {
     "profile.title": "Votre profil",
@@ -63,7 +65,8 @@
     "profile.noRatings": "Vous n’avez encore évalué aucune histoire.",
     "profile.stars": "{count} étoiles sur 5",
     "profile.account": "Votre compte",
-    "profile.deletion": "Pour demander la suppression de votre compte et des données associées, écrivez à {email} depuis l’adresse associée à votre compte."
+    "profile.deletion": "Pour demander la suppression de votre compte et des données associées, écrivez à {email} depuis l’adresse associée à votre compte.",
+    "profile.nameTaken": "Ce nom d’affichage est déjà utilisé. Choisissez-en un autre."
   },
   "de": {
     "profile.title": "Dein Profil",
@@ -85,7 +88,8 @@
     "profile.noRatings": "Du hast noch keine Geschichten bewertet.",
     "profile.stars": "{count} von 5 Sternen",
     "profile.account": "Dein Konto",
-    "profile.deletion": "Um die Löschung deines Kontos und der zugehörigen Daten zu beantragen, sende eine E-Mail an {email} von der mit deinem Konto verbundenen Adresse."
+    "profile.deletion": "Um die Löschung deines Kontos und der zugehörigen Daten zu beantragen, sende eine E-Mail an {email} von der mit deinem Konto verbundenen Adresse.",
+    "profile.nameTaken": "Dieser Anzeigename ist bereits vergeben. Bitte wähle einen anderen."
   },
   "it": {
     "profile.title": "Il tuo profilo",
@@ -107,7 +111,8 @@
     "profile.noRatings": "Non hai ancora valutato nessuna storia.",
     "profile.stars": "{count} stelle su 5",
     "profile.account": "Il tuo account",
-    "profile.deletion": "Per richiedere la cancellazione del tuo account e dei dati associati, scrivi a {email} dall’indirizzo email associato al tuo account."
+    "profile.deletion": "Per richiedere la cancellazione del tuo account e dei dati associati, scrivi a {email} dall’indirizzo email associato al tuo account.",
+    "profile.nameTaken": "Questo nome visualizzato è già in uso. Scegline un altro."
   },
   "pt": {
     "profile.title": "Seu perfil",
@@ -129,7 +134,8 @@
     "profile.noRatings": "Você ainda não avaliou nenhuma história.",
     "profile.stars": "{count} de 5 estrelas",
     "profile.account": "Sua conta",
-    "profile.deletion": "Para solicitar a exclusão da sua conta e dos dados associados, envie um e-mail para {email} usando o endereço vinculado à sua conta."
+    "profile.deletion": "Para solicitar a exclusão da sua conta e dos dados associados, envie um e-mail para {email} usando o endereço vinculado à sua conta.",
+    "profile.nameTaken": "Este nome de exibição já está em uso. Escolha outro."
   },
   "zh-CN": {
     "profile.title": "您的个人资料",
@@ -151,7 +157,8 @@
     "profile.noRatings": "您还没有为任何故事评分。",
     "profile.stars": "5 星中的 {count} 星",
     "profile.account": "您的账户",
-    "profile.deletion": "如需申请删除您的账户及相关数据，请使用账户关联的电子邮件地址发送邮件至 {email}。"
+    "profile.deletion": "如需申请删除您的账户及相关数据，请使用账户关联的电子邮件地址发送邮件至 {email}。",
+    "profile.nameTaken": "此显示名称已被使用，请选择其他名称。"
   },
   "ja": {
     "profile.title": "あなたのプロフィール",
@@ -173,7 +180,8 @@
     "profile.noRatings": "まだ評価した作品はありません。",
     "profile.stars": "5つ星中{count}つ星",
     "profile.account": "あなたのアカウント",
-    "profile.deletion": "アカウントと関連データの削除を希望する場合は、登録済みのメールアドレスから {email} までご連絡ください。"
+    "profile.deletion": "アカウントと関連データの削除を希望する場合は、登録済みのメールアドレスから {email} までご連絡ください。",
+    "profile.nameTaken": "この表示名は既に使用されています。別の名前を選んでください。"
   },
   "ko": {
     "profile.title": "내 프로필",
@@ -195,7 +203,8 @@
     "profile.noRatings": "아직 평가한 작품이 없습니다.",
     "profile.stars": "별 5개 중 {count}개",
     "profile.account": "내 계정",
-    "profile.deletion": "계정 및 관련 데이터의 삭제를 요청하려면 계정에 등록된 이메일 주소로 {email}에 문의하세요."
+    "profile.deletion": "계정 및 관련 데이터의 삭제를 요청하려면 계정에 등록된 이메일 주소로 {email}에 문의하세요.",
+    "profile.nameTaken": "이미 사용 중인 표시 이름입니다. 다른 이름을 선택하세요."
   },
   "ar": {
     "profile.title": "ملفك الشخصي",
@@ -217,7 +226,8 @@
     "profile.noRatings": "لم تقيّم أي قصة بعد.",
     "profile.stars": "{count} من 5 نجوم",
     "profile.account": "حسابك",
-    "profile.deletion": "لطلب حذف حسابك والبيانات المرتبطة به، أرسل رسالة إلى {email} من عنوان البريد الإلكتروني المرتبط بحسابك."
+    "profile.deletion": "لطلب حذف حسابك والبيانات المرتبطة به، أرسل رسالة إلى {email} من عنوان البريد الإلكتروني المرتبط بحسابك.",
+    "profile.nameTaken": "اسم العرض هذا مستخدم بالفعل. يرجى اختيار اسم آخر."
   },
   "hi": {
     "profile.title": "आपकी प्रोफ़ाइल",
@@ -239,7 +249,8 @@
     "profile.noRatings": "आपने अभी तक किसी कहानी को रेटिंग नहीं दी है।",
     "profile.stars": "5 में से {count} स्टार",
     "profile.account": "आपका खाता",
-    "profile.deletion": "अपना खाता और उससे जुड़ा डेटा हटाने का अनुरोध करने के लिए अपने खाते से जुड़े ईमेल पते से {email} पर ईमेल भेजें।"
+    "profile.deletion": "अपना खाता और उससे जुड़ा डेटा हटाने का अनुरोध करने के लिए अपने खाते से जुड़े ईमेल पते से {email} पर ईमेल भेजें।",
+    "profile.nameTaken": "यह प्रदर्शित नाम पहले से उपयोग में है। कृपया दूसरा नाम चुनें।"
   },
   "ru": {
     "profile.title": "Ваш профиль",
@@ -261,6 +272,7 @@
     "profile.noRatings": "Вы ещё не оценили ни одной истории.",
     "profile.stars": "Оценка: {count} из 5",
     "profile.account": "Ваш аккаунт",
-    "profile.deletion": "Чтобы запросить удаление аккаунта и связанных с ним данных, отправьте письмо на {email} с адреса электронной почты, привязанного к вашему аккаунту."
+    "profile.deletion": "Чтобы запросить удаление аккаунта и связанных с ним данных, отправьте письмо на {email} с адреса электронной почты, привязанного к вашему аккаунту.",
+    "profile.nameTaken": "Это отображаемое имя уже занято. Выберите другое."
   }
 }

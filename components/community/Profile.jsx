@@ -220,7 +220,7 @@ function ProfileContent({ user, supabase }) {
         error.message
       );
 
-      setStatus("profile.saveError");
+      setStatus(error.code === "23505" ? "profile.nameTaken" : "profile.saveError");
     } finally {
       setSaving(false);
     }
