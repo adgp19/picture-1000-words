@@ -54,7 +54,7 @@ try {
   const counts = await page.locator("#grid-fiction .card small").allTextContents();
   assert.equal(counts.length, 11);
   assert.equal(await page.locator('#grid-fiction a.card[href^="/stories/"]').count(), 11);
-  assert.ok(counts.every(text => /\b[1-9][\d,]* words\b/i.test(text)), JSON.stringify(counts));
+  assert.ok(counts.every(text => /\bWords:\s*[1-9][\d,]*\b/i.test(text)), JSON.stringify(counts));
   await page.locator("#gsearch").fill("the bison");
   await page.locator("#count").filter({ hasText: "1 of 11 stories" }).waitFor();
   await page.getByRole("button", { name: "Clear filters" }).click();
@@ -89,7 +89,7 @@ try {
     if (path === "/" || path.startsWith("/stories/")) {
       const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
       assert.equal(data["@context"], "https://schema.org", path);
-      assert.equal(data["@type"], path === "/" ? "WebSite" : "ShortStory", path);
+      assert.equal(data["@type"], path === "/" ? "WebSite" : "CreativeWork", path);
       assert.equal(data.url, origin + path, path);
       assert.ok(data.name, path);
       if (path !== "/") {

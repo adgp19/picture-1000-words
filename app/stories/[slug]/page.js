@@ -65,7 +65,7 @@ async function StoryContent({ params }) {
     <>
     <JsonLd data={{
       "@context": "https://schema.org",
-      "@type": "ShortStory",
+      "@type": "CreativeWork",
       name: entry.title,
       author: { "@type": "Person", name: entry.author },
       url: "https://www.pictureonethousandwords.com/stories/" + entry.file,
