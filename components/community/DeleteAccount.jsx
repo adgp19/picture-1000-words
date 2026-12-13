@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "@/contexts/useTranslation";
 
-export default function DeleteAccount({ supabase }) {
+export default function DeleteAccount({ supabase, userId }) {
   const { t } = useTranslation();
   const dialog = useRef(null);
   const trigger = useRef(null);
@@ -28,7 +28,7 @@ export default function DeleteAccount({ supabase }) {
       const response = await fetch("/api/account/delete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ confirmation }),
+        body: JSON.stringify({ confirmation, expectedUserId: userId }),
         credentials: "same-origin",
         cache: "no-store",
       });

@@ -409,7 +409,7 @@ function ProfileContent({ user, supabase }) {
 
       <h3>{t("profile.account")}</h3>
 
-      <DeleteAccount supabase={supabase} />
+      <DeleteAccount supabase={supabase} userId={user.id} />
 
       <p>
         {renderDeletionMessage()}
