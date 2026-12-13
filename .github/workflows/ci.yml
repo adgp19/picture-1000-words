@@ -53,6 +53,7 @@ jobs:
             npx --no-install lighthouse "http://127.0.0.1:3000$path" --chrome-flags="--headless --no-sandbox" --output=json --output-path="lighthouse-results/$route.json" --blocked-url-patterns="*example.invalid*"
           done
           node --input-type=module -e 'import fs from "node:fs"; for (const file of fs.readdirSync("lighthouse-results")) { const r=JSON.parse(fs.readFileSync("lighthouse-results/"+file)); console.log("LIGHTHOUSE",file,JSON.stringify(Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score])))); }'
+          node --input-type=module -e 'import fs from "node:fs"; for (const file of fs.readdirSync("lighthouse-results")) { const r=JSON.parse(fs.readFileSync("lighthouse-results/"+file)); for (const [id,a] of Object.entries(r.audits)) if (a.score !== null && a.score < 1 && ["numeric","binary","metricSavings","opportunity"].includes(a.scoreDisplayMode)) console.log("LH DETAIL",file,id,a.score,a.displayValue ?? "",JSON.stringify((a.details?.items ?? []).slice(0,3).map(x=>({node:x.node?.selector,url:x.url,wastedMs:x.wastedMs,wastedBytes:x.wastedBytes})))); }'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

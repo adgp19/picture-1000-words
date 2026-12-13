@@ -1,37 +1,73 @@
 # A Picture Is Worth 1000 Words
 
-A small website where each entry pairs one picture with a story of exactly
- 1,000 words. Stories are sorted into Fiction and Nonfiction.
+A literary website pairing photographs with original stories, with multilingual reading, reader accounts, reactions and moderated comments.
 
-**Live site:** https://pictureonethousandwords.com
+Live site: https://pictureonethousandwords.com
 
-## How it works
+## Development
 
-The whole site is a single file, `index.html`. There is no build step and
-nothing to install. Every entry is one item in the `ENTRIES` list near the
-bottom of the file, with these fields:
+The Next.js migration is developed on `users-test`. The legacy GitHub Pages site remains live until the production cutover is approved.
 
-- `title`: the story's title
-- `author`: who wrote it
-- `category`: `"fiction"` or `"nonfiction"`
-- `alt`: a short description of the picture, for screen readers
-- `credit`: who took the photo (`by`, `source`, `year` and `url`)
-- `image`: the picture, embedded in the file
-- `story`: the text, with a blank line between paragraphs
+Use Node.js 24 and npm. Run:
 
-The page counts the words in each story automatically.
+```sh
+npm ci
+npm run dev
+```
 
-## Adding a new entry
+Create an untracked `.env.local` with the project's public Supabase configuration:
 
-1. Add a new item to the `ENTRIES` list in `index.html`.
-2. Commit the change. GitHub Pages republishes the site within a minute or two.
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR-PUBLISHABLE-KEY
+```
 
-## Credits
+Never put a service-role key, secret key or access token in a NEXT_PUBLIC variable or commit it to Git. Open http://localhost:3000. Google sign-in requires the exact local or preview origin plus /auth/callback to be allowlisted in Supabase.
 
-- Site design and story text: [your name and any other authors]
-- Pictures are credited to their photographers on each entry's page.
-  All pictures remain the property of their owners.
+## Project structure
 
-## Contact
+- `app/`: Next.js routes, metadata, styles and authentication callback.
+- `components/`: gallery, reader, navigation and community UI.
+- `contexts/`: authentication, authorization and language state.
+- `lib/stories.js`: story catalog and metadata.
+- `public/stories/`: original story text.
+- `public/images/`: original photographs.
+- `public/translations/`: human story translations.
+- `lib/i18n/`: interface dictionaries.
+- `tests/`: browser regression and accessibility tests.
+
+## Publishing a story
+
+1. Add the original UTF-8 text as `public/stories/<slug>.txt`, with blank lines between paragraphs.
+2. Add the photograph under `public/images/`.
+3. Append a catalog entry in `lib/stories.js` with file (slug), title, author, category, image, alt, credit and translations. Preserve existing slugs and ordering for old links.
+4. Add the corresponding static photo import and mapping in `components/StoryReader.jsx`.
+5. For a human translation, add `public/translations/<language>/<slug>.txt` with the translated title on the first line and story text below; register the translator in the catalog.
+6. Update the browser regression fixture for the new catalog entry and count.
+7. Validate, build and review the Vercel preview before publishing.
+
+Word counts are calculated automatically. Photograph credits and permissions should be checked before publication.
+
+## Verification
+
+```sh
+npm run validate:i18n
+npm run lint
+npm audit --audit-level=high
+npm run build
+npm run start
+```
+
+GitHub Actions runs browser regression tests, axe accessibility checks and Lighthouse reports on `users-test`. CI uses placeholder Supabase configuration rather than production accounts. Real Google sign-in and authenticated functionality must also be checked on the preview.
+
+## Deployment
+
+Vercel builds the Next.js app. Configure the two public Supabase environment variables for the intended environment and allowlist its exact callback URL. Preview builds intentionally discourage indexing. Do not merge to main, change DNS or retire GitHub Pages until the production cutover is approved and rollback is prepared.
+
+Legacy root HTML and assets are retained temporarily for migration and rollback; Next.js content belongs under public and app.
+
+## Credits and contact
+
+Stories and photographs are credited on each story page. Rights remain with their respective owners.
 
 support@pictureonethousandwords.com
