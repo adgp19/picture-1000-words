@@ -91,6 +91,22 @@ try {
     assert.ok(await page.locator("#pic").evaluate(img => img.complete && img.naturalWidth > 0).catch(() => false) || await page.locator("#pic").evaluate(img => img.decode().then(() => true)), slug);
     console.log("PASS story:", slug);
   }
+  await visit("/stories/the-lights");
+  const trigger = page.locator("#rx-actions button.react");
+  await trigger.waitFor();
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await dialog.waitFor();
+  await page.waitForFunction(() => document.querySelector('[role="dialog"]')?.contains(document.activeElement));
+  for (const key of ["Shift+Tab", "Tab", "Tab", "Tab", "Tab", "Tab"]) {
+    await page.keyboard.press(key);
+    assert.ok(await dialog.evaluate(el => el.contains(document.activeElement)), key);
+  }
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "detached" });
+  assert.ok(await trigger.evaluate(el => el === document.activeElement));
+  console.log("PASS sign-in dialog keyboard navigation");
   await visit("/admin");
   await page.getByRole("heading", { name: "Administrator sign in" }).waitFor();
   assert.equal(await page.locator(".moderation-panel").count(), 0);
