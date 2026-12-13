@@ -122,6 +122,10 @@ try {
     assert.ok((await page.locator("#story").innerText()).length > 100, slug);
     assert.ok(await page.locator("#pic").evaluate(img => img.complete && img.naturalWidth > 0).catch(() => false) || await page.locator("#pic").evaluate(img => img.decode().then(() => true)), slug);
     assert.ok(await page.locator("#pic").evaluate(img => new URL(img.currentSrc).pathname === "/_next/image" && img.width > 0 && img.height > 0), slug);
+    const year = ENTRIES.find(entry => entry.file === slug).credit?.year;
+    if (year) {
+      assert.ok((await page.locator("#cap").innerText()).trim().endsWith("(" + year + ")"), slug + ": credit year must not contain grouping separators");
+    }
     console.log("PASS story:", slug);
   }
   await visit("/stories/the-lights");

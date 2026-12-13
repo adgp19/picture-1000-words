@@ -47,6 +47,10 @@ export default function StoryReader({
   const numberFormat =
     new Intl.NumberFormat(language);
 
+  const yearFormat = new Intl.NumberFormat(language, {
+    useGrouping: false,
+  });
+
   const interfaceProps = {
     translate: "no",
     lang: language,
@@ -158,7 +162,7 @@ export default function StoryReader({
               )}
 
               {credit.year &&
-                ` (${numberFormat.format(
+                ` (${yearFormat.format(
                   credit.year
                 )})`}
             </>
