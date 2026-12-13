@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useDialogFocus } from "@/contexts/useDialogFocus";
 import { useTranslation } from "@/contexts/useTranslation";
 
 export default function ReportModal({
@@ -15,6 +16,7 @@ export default function ReportModal({
   } = useTranslation();
 
   const [reason, setReason] = useState("");
+  const dialogRef = useDialogFocus(onClose, !busy);
 
   const numberFormat =
     new Intl.NumberFormat(language);
@@ -39,8 +41,11 @@ export default function ReportModal({
     >
       <div
         className="cbox"
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
+        aria-describedby="report-description"
         aria-labelledby="report-title"
         onClick={event =>
           event.stopPropagation()
@@ -60,7 +65,7 @@ export default function ReportModal({
           {t("report.title")}
         </h3>
 
-        <p>
+        <p id="report-description">
           {t("report.description")}
         </p>
 

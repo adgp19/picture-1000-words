@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useDialogFocus } from "@/contexts/useDialogFocus";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "@/contexts/useTranslation";
 import SiteLink from "@/components/SiteLink";
@@ -19,6 +20,7 @@ export default function SignInModal({
 
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const dialogRef = useDialogFocus(onClose, true);
 
   async function handleGoogleSignIn() {
     setBusy(true);
@@ -87,8 +89,11 @@ export default function SignInModal({
     >
       <div
         className="cbox"
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
+        aria-describedby="signin-description"
         aria-labelledby="signin-title"
       >
         <button
@@ -103,7 +108,7 @@ export default function SignInModal({
           {t("auth.signIn")}
         </h3>
 
-        <p>
+        <p id="signin-description">
           {message || t("signin.message")}
         </p>
 
