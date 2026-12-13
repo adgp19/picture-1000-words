@@ -32,6 +32,7 @@ jobs:
             exit 1
           fi
       - run: npm ci
+      - run: npm run validate:stories
       - run: npm run validate:i18n
       - run: npm run lint
       - run: npm audit --audit-level=high

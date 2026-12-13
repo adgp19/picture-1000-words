@@ -9,7 +9,8 @@
     "lint": "eslint",
     "validate:translations": "node scripts/validate-translations.mjs",
     "validate:translation-usage": "node scripts/validate-translation-usage.mjs",
-    "validate:i18n": "npm run validate:translations && npm run validate:translation-usage"
+    "validate:i18n": "npm run validate:translations && npm run validate:translation-usage",
+    "validate:stories": "node scripts/validate-stories.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
