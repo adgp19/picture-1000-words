@@ -64,6 +64,17 @@ try {
       assert.ok((await page.locator('meta[property="og:image"]').getAttribute("content"))?.startsWith(origin + "/"), path);
       assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute("content"), "summary_large_image", path);
     }
+    if (path === "/" || path.startsWith("/stories/")) {
+      const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+      assert.equal(data["@context"], "https://schema.org", path);
+      assert.equal(data["@type"], path === "/" ? "WebSite" : "ShortStory", path);
+      assert.equal(data.url, origin + path, path);
+      assert.ok(data.name, path);
+      if (path !== "/") {
+        assert.ok(data.author?.name, path);
+        assert.ok(data.image?.startsWith(origin + "/"), path);
+      }
+    }
     console.log("PASS SEO:", path);
   }
   console.log("PASS sitemap and preview robots");

@@ -8,6 +8,7 @@ import {
 
 import { loadStoryText } from "@/lib/stories.server";
 
+import JsonLd from "@/components/JsonLd";
 import StoryReader from "@/components/StoryReader";
 
 export function generateStaticParams() {
@@ -61,10 +62,22 @@ async function StoryContent({ params }) {
   const story = await loadStoryText(entry);
 
   return (
+    <>
+    <JsonLd data={{
+      "@context": "https://schema.org",
+      "@type": "ShortStory",
+      name: entry.title,
+      author: { "@type": "Person", name: entry.author },
+      url: "https://www.pictureonethousandwords.com/stories/" + entry.file,
+      image: "https://www.pictureonethousandwords.com/" + entry.image,
+      genre: entry.category,
+      inLanguage: "en",
+    }} />
     <StoryReader
       key={entry.file}
       index={index}
       initialStory={story}
     />
+    </>
   );
 }
