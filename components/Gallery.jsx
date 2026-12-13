@@ -4,8 +4,6 @@ import { useEffect, useState } from "react";
 
 import {
   ENTRIES,
-  storyPath,
-  wordCount,
 } from "@/lib/stories";
 
 import {
@@ -20,8 +18,7 @@ import { useGalleryStats } from "@/contexts/useGalleryStats";
 
 import StoryCard from "@/components/StoryCard";
 
-export default function Gallery() {
-  const [counts, setCounts] = useState({});
+export default function Gallery({ counts }) {
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
@@ -46,51 +43,6 @@ export default function Gallery() {
   const numberFormat = new Intl.NumberFormat(
     language
   );
-
-  // Load original story word counts.
-
-  useEffect(() => {
-    let active = true;
-
-    async function loadWordCounts() {
-      const results = await Promise.all(
-        ENTRIES.map(async entry => {
-          try {
-            const response = await fetch(
-              storyPath(entry)
-            );
-
-            if (!response.ok) {
-              throw new Error(
-                "Story could not be loaded"
-              );
-            }
-
-            const text = await response.text();
-
-            return [
-              entry.file,
-              wordCount(text),
-            ];
-          } catch {
-            return [entry.file, 0];
-          }
-        })
-      );
-
-      if (active) {
-        setCounts(
-          Object.fromEntries(results)
-        );
-      }
-    }
-
-    loadWordCounts();
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   // Load available human-translated titles.
 

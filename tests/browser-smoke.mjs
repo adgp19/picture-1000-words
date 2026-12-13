@@ -44,10 +44,22 @@ try {
   await page.locator("#nav-gallery").click();
   await page.waitForURL(base + "/gallery");
   assert.equal(await page.locator("#nav-gallery").getAttribute("aria-current"), "page");
+  const textRequests = [];
+  const recordTextRequest = request => {
+    if (/\/stories\/[^/]+\.txt$/.test(new URL(request.url()).pathname)) textRequests.push(request.url());
+  };
+  page.on("request", recordTextRequest);
+  await visit("/gallery");
+  await page.locator("#gsearch").waitFor();
+  const counts = await page.locator("#grid-fiction .card small").allTextContents();
+  assert.equal(counts.length, 11);
+  assert.ok(counts.every(text => /\b[1-9][\d,]* words\b/i.test(text)), JSON.stringify(counts));
   await page.locator("#gsearch").fill("the bison");
   await page.locator("#count").filter({ hasText: "1 of 11 stories" }).waitFor();
   await page.getByRole("button", { name: "Clear filters" }).click();
   await page.locator("#count").filter({ hasText: "Stories so far: 11" }).waitFor();
+  assert.deepEqual(textRequests, [], "Gallery should not fetch original story text");
+  page.off("request", recordTextRequest);
   const slugs = ["the-lights","now-boarding","sunset-by-the-sea","room-537","weeping-angel","the-arrival","ashes-to-ashes","black-chariot","can-you-see-the-light","the-bison","nothing-but-the-truth"];
   const origin = "https://www.pictureonethousandwords.com";
   const publicPaths = ["/", "/gallery", "/privacy", "/terms", ...slugs.map(slug => "/stories/" + slug)];
