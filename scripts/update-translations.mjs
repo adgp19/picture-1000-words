@@ -42,14 +42,14 @@ for (const language of languages) {
 
   const source = await readFile(file, "utf8");
 
-  const module = await import(
+  const dictionaryModule = await import(
     `data:text/javascript;base64,${
       Buffer.from(source).toString("base64")
     }`
   );
 
   const dictionary = {
-    ...module.default,
+    ...dictionaryModule.default,
     ...updates[language],
   };
 
