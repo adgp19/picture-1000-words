@@ -1,0 +1,34 @@
+name: Development checks
+on:
+  push:
+    branches: [users-test]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: development-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/users-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.invalid
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run validate:i18n
+      - run: npm run lint
+        continue-on-error: true
+      - run: npm audit --audit-level=high
+        continue-on-error: true
+      - run: npm run build
