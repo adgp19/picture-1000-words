@@ -220,11 +220,11 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Gallery overflow at " + width);
     const columns = width > 1000 ? 3 : width > 760 ? 2 : 1;
     const layout = await cards.evaluateAll(nodes => nodes.map(node => ({
-      top: node.offsetTop, lights: getComputedStyle(node, "::after").display !== "none",
+      top: node.offsetTop, plain: ["::before", "::after"].every(side => getComputedStyle(node, side).content === "none"),
     })));
     assert.equal(layout.length, ENTRIES.length);
     assert.equal(layout.filter(card => card.top === layout[0].top).length, columns);
-    layout.forEach((card, i) => assert.equal(card.lights, (i+1) % columns !== 0 && i+1 < layout.length));
+    assert.ok(layout.every(card => card.plain), "Cards should have no pins or lights");
     await visit("/stories/the-lights");
     await page.locator("#rx-actions button.react").waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Story overflow at " + width);

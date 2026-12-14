@@ -135,8 +135,8 @@ footer {padding:23px 16px;border-top:1px solid #e5e6ce24;font:14px/1.8 var(--mon
 .print-line {
   --gap:clamp(24px,3vw,60px);
   display:grid;grid-template-columns:repeat(3,clamp(295px,26vw,430px));
-  justify-content:center;align-items:start;gap:84px var(--gap);
-  padding:80px 0 40px;
+  justify-content:center;align-items:start;gap:var(--gap);
+  padding:40px 0;
 }
 .print-line:has(> :only-child) {grid-template-columns:clamp(295px,26vw,430px)}
 .print-line .card {
@@ -166,26 +166,8 @@ footer {padding:23px 16px;border-top:1px solid #e5e6ce24;font:14px/1.8 var(--mon
 .print-line .card b {font-size:clamp(21px,1.7vw,28px);margin-top:7px}
 .print-line .card em {font:italic 16px/1.5 Georgia,serif}
 .print-line .card .cstats {font:13px/1.4 var(--mono);color:var(--muted);margin-top:13px;padding-top:10px;border-top:1px solid #bdbb99}
-/* Each span reaches from this pin to the center of the next card. */
-.print-line .card::before {
-  content:"";position:absolute;pointer-events:none;z-index:2;
-  top:-40px;left:50%;transform:translateX(-50%);width:13px;height:53px;
-  background:radial-gradient(circle at 42% 10%,#fff9ce 1px,#cba96a 3px,#6c4c26 5px,transparent 6px),
-    linear-gradient(90deg,#795630,#e7c78c 35%,#af8248 80%,#684526) center bottom / 8px 49px no-repeat;
-  filter:drop-shadow(1px 2px 2px #0007);
-}
-.print-line .card::after {
-  content:"";position:absolute;pointer-events:none;z-index:1;
-  inset-inline-start:50%;top:-36px;height:56px;width:calc(100% + var(--gap) + 2px);
-  background:url("/gallery-lights.svg") center / 100% 100% no-repeat;
-}
-.print-line .card:last-child::after {display:none}
-@media(min-width:1001px) {
-  .print-line .card:nth-child(3n)::after {display:none}
-}
 @media(min-width:761px) and (max-width:1000px) {
   .print-line,.print-line:has(> :only-child) {grid-template-columns:repeat(2,40vw)}
-  .print-line .card:nth-child(even)::after {display:none}
   .print-line .card:only-child {grid-column:1/-1}
 }
 /* Bound the reader to the actual entry, even with cached routes in the DOM. */
@@ -231,7 +213,6 @@ main:has(#entry) {padding:26px 0 68px;max-width:none}
   #gallery .gallery-clear:disabled {display:none}
   .print-line .card {width:min(74vw,360px)}
   .print-line,.print-line:has(> :only-child) {grid-template-columns:min(74vw,360px);padding:32px 0;row-gap:34px}
-  .print-line .card::before,.print-line .card::after {display:none}
 }
 @media(prefers-reduced-motion:reduce) {
   .print-line {scroll-behavior:auto}
