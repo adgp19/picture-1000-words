@@ -126,7 +126,7 @@ export default function StoryReader({
         <Image
           id="pic"
           src={photos[entry.image]}
-          sizes="(max-width: 500px) 88vw, 440px"
+          sizes="(max-width: 680px) 88vw, 600px"
           loading="eager"
           fetchPriority="high"
           alt={entry.alt || entry.title}
