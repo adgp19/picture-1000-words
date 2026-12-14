@@ -3,9 +3,11 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "@/components/SiteLink";
-import { ENTRIES, imagePath } from "@/lib/stories";
+import { useCatalog } from "@/contexts/useCatalog";
+import { imagePath } from "@/lib/stories";
 
 export default function About() {
+  const ENTRIES = useCatalog();
   const [pick, setPick] = useState(-1);
   const story = ENTRIES[pick];
 

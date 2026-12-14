@@ -18,6 +18,7 @@ export default function AuthBar() {
 
   const {
     isAdmin,
+    canWrite,
     adminReady,
   } = useAdmin();
 
@@ -90,6 +91,7 @@ export default function AuthBar() {
               {t("auth.myProfile")}
             </SiteLink>
 
+            {canWrite && <SiteLink href="/write">Write</SiteLink>}
             {adminReady && isAdmin && (
               <SiteLink href="/admin">
                 {t("auth.admin")}

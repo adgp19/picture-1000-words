@@ -1,0 +1,262 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useAuth } from "@/contexts/AuthContext";
+import { useAdmin } from "@/contexts/AdminContext";
+import { wordCount } from "@/lib/stories";
+
+const blank = {
+  title:"", author:"", category:"fiction", body:"", alt:"", by:"", source:"",
+  year:"", url:"", photo:"", width:"", height:"", language:"", translator:"",
+  translatedTitle:"", translatedBody:"",
+};
+const languages = {es:"Spanish",de:"German",fr:"French",it:"Italian",pt:"Portuguese",
+  "zh-CN":"Chinese",ja:"Japanese",ko:"Korean",ar:"Arabic",hi:"Hindi",ru:"Russian"};
+const labels = { draft:"Draft", pending:"In review", returned:"Changes requested", published:"Published" };
+
+async function call(client, action, args = {}) {
+  const { data, error } = await client.rpc("writer_workspace", {action,args});
+  if (!error) return data;
+  if (error.code === "42501") throw Error("Access has changed. Refresh this page.");
+  if (error.message === "writer_revoked") throw Error("This writer no longer has access. Return the story instead.");
+  if (error.message === "stale_revision") throw Error("This story has changed. Reopen it before continuing.");
+  if (error.message === "missing_fields") throw Error("Add a title, byline, story, photograph, alt text and photo credits before submitting.");
+  if (error.message === "missing_translation") throw Error("Complete all four translation fields or leave them empty.");
+  throw Error("Could not complete this action. Check your fields and access, then try again.");
+}
+
+async function prepare(file) {
+  if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 15*1024*1024)
+    throw Error("Choose a JPEG, PNG or WebP file under 15 MB.");
+  const bitmap = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    for (const quality of [.91,.82,.68,.5]) {
+      const photo = canvas.toDataURL("image/jpeg",quality).split(",")[1];
+      if (photo && photo.length <= 2000000)
+        return { photo, width:String(canvas.width), height:String(canvas.height) };
+    }
+    throw Error("Choose a smaller image.");
+  } finally { bitmap.close(); }
+}
+
+function Photograph({ item }) {
+  if (!item.photo) return null;
+  return <Image className="proof-photo" unoptimized src={"data:image/jpeg;base64," + item.photo}
+    width={Number(item.width)} height={Number(item.height)} alt={item.alt || "Story photograph"} />;
+}
+
+function Proof({ item }) {
+  return <article className="proof">
+    <Photograph item={item} />
+    <small>{[item.by,item.source,item.year].filter(Boolean).join(" · ")}</small>
+    {item.url && <p>{item.url}</p>}
+    <h2 dir="auto">{item.title}</h2>
+    <p>{item.author} · {item.category} · {wordCount(item.body)} words</p>
+    <div className="proof-text" dir="auto">{item.body}</div>
+    {item.language && <>
+      <h3 dir="auto">{item.translatedTitle}</h3>
+      <p>{languages[item.language]} · {item.translator}</p>
+      <div className="proof-text" dir="auto">{item.translatedBody}</div>
+    </>}
+  </article>;
+}
+
+function useDesk(editor) {
+  const { supabase } = useAuth();
+  const [lists, setLists] = useState(null);
+  const [message, notify] = useState("");
+  const [busy, lock] = useState(false);
+  const [version, reload] = useState(0);
+  useEffect(() => {
+    let active = true;
+    Promise.all(editor ? [call(supabase,"queue"),call(supabase,"members")] : [call(supabase,"mine")])
+      .then(([stories,members]) => { if (active) setLists({stories,members}); })
+      .catch(e => { if (active) notify(e.message); });
+    return () => { active = false; };
+  }, [editor,supabase,version]);
+  async function run(task) {
+    if (busy) return;
+    lock(true);
+    notify("");
+    try { await task(); }
+    catch (e) { notify(e.message); }
+    finally { lock(false); }
+  }
+  return {lists,busy,run,notify,refresh:()=>reload(v=>v+1),
+    request:(action,args)=>call(supabase,action,args),
+    status:<p className="desk-status" role="status">{busy ? "Working…" : message}</p>};
+}
+
+export function WriterDesk() {
+  const { user } = useAuth();
+  const { canWrite, adminReady } = useAdmin();
+  if (!adminReady) return <p>Checking writer access…</p>;
+  if (!canWrite || !user) return <p>Writer access required.</p>;
+  return <Manuscripts key={user.id} />;
+}
+
+function Manuscripts() {
+  const { lists, busy, run, request, notify, refresh, status } = useDesk(false);
+  const [doc, select] = useState(null);
+  const [preview, show] = useState(false);
+  const [dirty, change] = useState(false);
+  const item = doc?.content;
+  const locked = ["pending","published"].includes(doc?.state);
+  useEffect(() => {
+    if (!dirty) return;
+    function warn(e) { e.preventDefault(); e.returnValue = ""; }
+    window.addEventListener("beforeunload",warn);
+    return () => window.removeEventListener("beforeunload",warn);
+  },[dirty]);
+
+  function edit(values) {
+    change(true);
+    select(old => ({...old,content:{...old.content,...values}}));
+  }
+  function field(key,label,opts={}) {
+    const {rows,...rest} = opts;
+    const Control = rows ? "textarea" : "input";
+    return <label>{label}
+      <Control dir="auto" rows={rows} maxLength={rows ? 80000 : 160}
+        value={item[key]} onChange={e=>edit({[key]:e.target.value})} {...rest} />
+    </label>;
+  }
+  function save(submit) {
+    if (!item.title.trim()) return notify("Give your draft a title first.");
+    if (item.url && !/^https:\/\/\S+$/.test(item.url)) return notify("Use an HTTPS photo credit URL.");
+    if (item.year && !/^\d{4}$/.test(item.year)) return notify("Enter a four-digit year.");
+    run(async()=>{
+      const updated = await request("save",{id:doc.id, revision:doc.revision, content:item, submit});
+      select({...doc,...updated});
+      change(false);
+      if (submit) show(true);
+      notify(submit ? "Submitted. An administrator must approve this story before publication." : "Draft saved.");
+      refresh();
+    });
+  }
+  return <section className="desk" lang="en" dir="ltr" translate="no">
+    <small>A PICTURE IS WORTH 1000 WORDS</small>
+    <h1>Writer’s desk</h1>
+    {!doc ? <>
+      <p>Pair a photograph with a story. Your drafts are private until you send them for review. Deleting your account removes unpublished drafts and submissions. Published stories keep their byline.</p>
+      <button disabled={busy} onClick={()=>{select({content:blank});notify("");}}>New story</button>
+      {status}
+      <h2>My stories</h2>
+      {lists?.stories.length===0 && <p>Your saved drafts and submissions will appear here.</p>}
+      {lists?.stories.map(row=><button key={row.id} className="desk-row" disabled={busy}
+        onClick={()=>run(async()=>select(await request("get",{id:row.id})))}>
+        <strong>{row.title}</strong><small>{labels[row.state]}</small></button>)}
+    </> : <>
+      <div className="desk-tools">
+        <button disabled={busy} onClick={()=>{
+          if (dirty && !confirm("Discard unsaved changes?")) return;
+          select(null);change(false);show(false);notify("");refresh();
+        }}>← My stories</button>
+        {!locked && <button disabled={busy} onClick={()=>show(!preview)}>{preview?"Edit":"Preview"}</button>}
+        <span>{wordCount(item.body).toLocaleString()} / 1,000 words</span>
+      </div>
+      {doc.feedback && <p className="feedback">Editor’s note · {doc.feedback}</p>}
+      {locked && <h2>{labels[doc.state]}</h2>}
+      {doc.slug && <Link href={"/stories/"+doc.slug}>Read published story →</Link>}
+      {locked || preview ? <Proof item={item} /> : <fieldset disabled={busy}>
+        {field("title","Story title")}
+        <div className="desk-pair">
+          {field("author","Author or pen name")}
+          <label>Category<select value={item.category} onChange={e=>edit({category:e.target.value})}>
+            <option value="fiction">Fiction</option><option value="nonfiction">Nonfiction</option>
+          </select></label>
+        </div>
+        <h2>Photograph</h2>
+        <Photograph item={item} />
+        <label>Upload a photograph · JPEG, PNG or WebP under 15 MB
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{
+            const file=e.target.files[0];
+            if (file) run(async()=>edit(await prepare(file)));
+          }} /></label>
+        {field("alt","Describe the image for screen readers",{maxLength:500})}
+        <div className="desk-pair">{field("by","Photographer")}{field("source","Source")}</div>
+        <div className="desk-pair">{field("year","Year (optional)",{maxLength:4})}{field("url","Credit URL (optional)",{maxLength:500})}</div>
+        <h2>Story</h2>
+        {field("body","Separate paragraphs with a blank line.",{rows:14})}
+        <details open={Boolean(item.language)}><summary>Add a translation (optional)</summary>
+          <label>Language<select value={item.language} onChange={e=>edit({language:e.target.value})}>
+            <option value="">Choose a language</option>
+            {Object.entries(languages).map(([key,name])=><option key={key} value={key}>{name}</option>)}
+          </select></label>
+          {field("translator","Translator")}{field("translatedTitle","Translated title")}
+          {field("translatedBody","Translated story",{rows:10})}
+        </details>
+      </fieldset>}
+      {!locked && <>
+        <p>Only submit writing and photographs you have permission to publish. Submissions are locked during review.</p>
+        <div className="desk-tools">
+          <button disabled={busy} onClick={()=>save(false)}>Save draft</button>
+          <button className="primary" disabled={busy} onClick={()=>save(true)}>Submit for review</button>
+        </div>
+      </>}
+      {status}
+    </>}
+  </section>;
+}
+
+export function EditorialDesk() {
+  const {lists, busy, run, request, notify, refresh, status} = useDesk(true);
+  const [doc, select] = useState(null);
+  const [feedback, note] = useState("");
+  const [query, search] = useState("");
+  const members = lists?.members.filter(m=>m.name.toLowerCase().includes(query.toLowerCase()));
+  function decide(action) {
+    if (action==="approve" && !confirm("Publish this story and photograph publicly now?")) return;
+    run(async()=>{
+      const result=await request(action,{id:doc.id, revision:doc.revision, feedback});
+      if (result.slug) window.dispatchEvent(new Event("publication"));
+      select(null);note("");refresh();
+      notify(result.slug ? "Published at /stories/"+result.slug : "Returned to the writer.");
+    });
+  }
+  return <section className="desk" dir="ltr" lang="en" translate="no">
+    <div className="desk-tools"><h2>Story review</h2><Link href="/write">Writer’s desk →</Link>
+      <button disabled={busy} onClick={refresh}>Refresh</button></div>
+    {!doc ? <>
+      {lists?.stories.length===0 && <p>No stories waiting for review.</p>}
+      {lists?.stories.map(row=><button className="desk-row" key={row.id} disabled={busy}
+        onClick={()=>run(async()=>select(await request("get",{id:row.id})))}>
+        <strong>{row.title}</strong><span>{row.author} · Review →</span></button>)}
+      <details><summary>Writer permissions</summary>
+        <p>Admins can always write. Grant access only to a verified account.</p>
+        <label>Find a reader<input type="search" value={query} onChange={e=>search(e.target.value)}/></label>
+        {members?.map(m=><div className="desk-row" key={m.id}>
+          <span><bdi>{m.name}</bdi><br/><small>{m.id}</small></span>
+          {m.admin ? <strong>Admin</strong> : <button disabled={busy} onClick={()=>{
+            if (!confirm((m.writer?"Revoke":"Grant")+" writer access for "+m.name+"?")) return;
+            run(async()=>{
+              await request(m.writer?"revoke":"grant",{id:m.id,name:m.name});
+              notify(m.writer?"Writer access revoked.":"Writer access granted.");refresh();
+            });
+          }}>{m.writer?"Revoke writer":"Grant writer"}</button>}
+        </div>)}
+      </details>
+    </> : <>
+      <button disabled={busy} onClick={()=>{select(null);note("");}}>← Review queue</button>
+      <p>Submitted by <bdi>{doc.submitter}</bdi></p>
+      <Proof item={doc.content}/>
+      <p>Image description · {doc.content.alt}</p>
+      <label>Note to the writer<textarea rows={3} maxLength={1500} value={feedback} onChange={e=>note(e.target.value)}/></label>
+      <div className="desk-tools">
+        <button disabled={busy || !feedback.trim()} onClick={()=>decide("return")}>Return for edits</button>
+        <button disabled={busy} className="primary" onClick={()=>decide("approve")}>Approve and publish</button>
+      </div>
+    </>}
+    {status}
+  </section>;
+}

@@ -1,3 +1,4 @@
+import { published } from "@/lib/publications.server";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import {
@@ -19,7 +20,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const entry = getStory(slug);
+  const entry = getStory(slug) ?? await published(slug, "story");
 
   if (!entry) {
     return { title: "Story Not Found" };
@@ -52,14 +53,14 @@ export default function StoryPage({ params }) {
 
 async function StoryContent({ params }) {
   const { slug } = await params;
-  const entry = getStory(slug);
+  const entry = getStory(slug) ?? await published(slug, "story");
 
   if (!entry) {
     notFound();
   }
 
   const index = getStoryNumber(entry) - 1;
-  const story = await loadStoryText(entry);
+  const story = entry.body ?? await loadStoryText(entry);
 
   return (
     <>
@@ -76,6 +77,7 @@ async function StoryContent({ params }) {
     <StoryReader
       key={entry.file}
       index={index}
+      publication={entry.number ? entry : null}
       initialStory={story}
     />
     </>

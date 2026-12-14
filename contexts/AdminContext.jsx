@@ -65,9 +65,12 @@ function AdminAuthorization({
       }
 
       const allowed = data === true;
+      const writer = allowed || (await supabase.rpc("can_write")).data === true;
+      if (!activeRef.current || requestId !== requestRef.current) return false;
 
       setResult({
         isAdmin: allowed,
+        writer,
         error: "",
       });
 
@@ -143,6 +146,7 @@ function AdminAuthorization({
     <AdminContext.Provider
       value={{
         isAdmin,
+        canWrite: Boolean(userId && result?.writer),
         adminReady,
         adminError,
         refreshAdmin,

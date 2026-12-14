@@ -8,7 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "@/contexts/useTranslation";
 import { useStoryTranslation } from "@/contexts/useStoryTranslation";
 
-import { getStory } from "@/lib/stories";
+import { useCatalog } from "@/contexts/useCatalog";
 
 import SiteLink from "@/components/SiteLink";
 import SignInModal from "./SignInModal";
@@ -106,6 +106,8 @@ function ProfileStoryLink({ entry }) {
 }
 
 function ProfileContent({ user, supabase }) {
+  const catalog = useCatalog();
+  const getStory = slug => catalog.find(entry => entry.file === slug);
   const {
     t,
     language,

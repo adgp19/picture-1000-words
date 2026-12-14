@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useAdmin } from "@/contexts/AdminContext";
 import { useTranslation } from "@/contexts/useTranslation";
 
+import { EditorialDesk } from "@/components/WriterDesk";
 import ModerationPanel from "@/components/community/ModerationPanel";
 import SignInModal from "@/components/community/SignInModal";
 import SiteLink from "@/components/SiteLink";
@@ -110,6 +111,7 @@ export default function AdminDashboard() {
         {t("admin.subtitle")}
       </p>
 
+      <EditorialDesk key={"desk-" + user.id} />
       <ModerationPanel key={user.id} />
     </section>
   );
