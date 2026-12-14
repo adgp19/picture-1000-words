@@ -19,7 +19,16 @@
     "profile.noRatings": "You haven't rated any stories yet.",
     "profile.stars": "{count} out of 5 stars",
     "profile.account": "Your account",
-    "profile.deletion": "To request deletion of your account and its associated data, email {email} from the address on your account."
+    "profile.deletion": "To request deletion of your account and its associated data, email {email} from the address on your account.",
+    "profile.nameTaken": "This display name is already taken. Please choose another.",
+    "profile.deleteAccount": "Delete account",
+    "profile.deleteWarning": "This permanently deletes your account, profile, comments, replies to your comments (including other readers’ replies), likes, ratings and associated account data. Backup copies may remain until they expire. This cannot be undone.",
+    "profile.deleteConfirm": "Type DELETE to confirm.",
+    "profile.deleteCancel": "Cancel",
+    "profile.deleting": "Deleting…",
+    "profile.deletePermanent": "Permanently delete",
+    "profile.deleteUnavailable": "Account deletion is temporarily unavailable. Contact support.",
+    "profile.deleteError": "Unable to confirm deletion. Please try again or contact support."
   },
   "es": {
     "profile.title": "Tu perfil",
@@ -41,7 +50,16 @@
     "profile.noRatings": "Todavía no has valorado ninguna historia.",
     "profile.stars": "{count} de 5 estrellas",
     "profile.account": "Tu cuenta",
-    "profile.deletion": "Para solicitar la eliminación de tu cuenta y sus datos asociados, escribe a {email} desde la dirección de correo de tu cuenta."
+    "profile.deletion": "Para solicitar la eliminación de tu cuenta y sus datos asociados, escribe a {email} desde la dirección de correo de tu cuenta.",
+    "profile.nameTaken": "Este nombre visible ya está en uso. Elige otro.",
+    "profile.deleteAccount": "Eliminar cuenta",
+    "profile.deleteWarning": "Esto elimina permanentemente tu cuenta, perfil, comentarios, respuestas a tus comentarios (incluidas las de otros lectores), Me gusta, valoraciones y datos asociados. Las copias de seguridad pueden conservarse hasta que caduquen. No se puede deshacer.",
+    "profile.deleteConfirm": "Escribe DELETE para confirmar.",
+    "profile.deleteCancel": "Cancelar",
+    "profile.deleting": "Eliminando…",
+    "profile.deletePermanent": "Eliminar permanentemente",
+    "profile.deleteUnavailable": "La eliminación no está disponible temporalmente. Contacta con soporte.",
+    "profile.deleteError": "No se pudo confirmar la eliminación. Inténtalo de nuevo o contacta con soporte."
   },
   "fr": {
     "profile.title": "Votre profil",
@@ -63,7 +81,16 @@
     "profile.noRatings": "Vous n’avez encore évalué aucune histoire.",
     "profile.stars": "{count} étoiles sur 5",
     "profile.account": "Votre compte",
-    "profile.deletion": "Pour demander la suppression de votre compte et des données associées, écrivez à {email} depuis l’adresse associée à votre compte."
+    "profile.deletion": "Pour demander la suppression de votre compte et des données associées, écrivez à {email} depuis l’adresse associée à votre compte.",
+    "profile.nameTaken": "Ce nom d’affichage est déjà utilisé. Choisissez-en un autre.",
+    "profile.deleteAccount": "Supprimer le compte",
+    "profile.deleteWarning": "Cette action supprime définitivement votre compte, profil, commentaires, réponses à vos commentaires (y compris celles des autres lecteurs), mentions J’aime, évaluations et données associées. Les sauvegardes peuvent subsister jusqu’à leur expiration. Cette action est irréversible.",
+    "profile.deleteConfirm": "Saisissez DELETE pour confirmer.",
+    "profile.deleteCancel": "Annuler",
+    "profile.deleting": "Suppression…",
+    "profile.deletePermanent": "Supprimer définitivement",
+    "profile.deleteUnavailable": "La suppression est temporairement indisponible. Contactez le support.",
+    "profile.deleteError": "Impossible de confirmer la suppression. Réessayez ou contactez le support."
   },
   "de": {
     "profile.title": "Dein Profil",
@@ -85,7 +112,16 @@
     "profile.noRatings": "Du hast noch keine Geschichten bewertet.",
     "profile.stars": "{count} von 5 Sternen",
     "profile.account": "Dein Konto",
-    "profile.deletion": "Um die Löschung deines Kontos und der zugehörigen Daten zu beantragen, sende eine E-Mail an {email} von der mit deinem Konto verbundenen Adresse."
+    "profile.deletion": "Um die Löschung deines Kontos und der zugehörigen Daten zu beantragen, sende eine E-Mail an {email} von der mit deinem Konto verbundenen Adresse.",
+    "profile.nameTaken": "Dieser Anzeigename ist bereits vergeben. Bitte wähle einen anderen.",
+    "profile.deleteAccount": "Konto löschen",
+    "profile.deleteWarning": "Dadurch werden dein Konto, Profil, Kommentare, Antworten auf deine Kommentare (auch von anderen Lesern), Likes, Bewertungen und zugehörige Kontodaten dauerhaft gelöscht. Sicherungskopien können bis zu ihrem Ablauf bestehen bleiben. Dies kann nicht rückgängig gemacht werden.",
+    "profile.deleteConfirm": "Gib DELETE zur Bestätigung ein.",
+    "profile.deleteCancel": "Abbrechen",
+    "profile.deleting": "Wird gelöscht…",
+    "profile.deletePermanent": "Endgültig löschen",
+    "profile.deleteUnavailable": "Die Kontolöschung ist vorübergehend nicht verfügbar. Kontaktiere den Support.",
+    "profile.deleteError": "Die Löschung konnte nicht bestätigt werden. Versuche es erneut oder kontaktiere den Support."
   },
   "it": {
     "profile.title": "Il tuo profilo",
@@ -107,7 +143,16 @@
     "profile.noRatings": "Non hai ancora valutato nessuna storia.",
     "profile.stars": "{count} stelle su 5",
     "profile.account": "Il tuo account",
-    "profile.deletion": "Per richiedere la cancellazione del tuo account e dei dati associati, scrivi a {email} dall’indirizzo email associato al tuo account."
+    "profile.deletion": "Per richiedere la cancellazione del tuo account e dei dati associati, scrivi a {email} dall’indirizzo email associato al tuo account.",
+    "profile.nameTaken": "Questo nome visualizzato è già in uso. Scegline un altro.",
+    "profile.deleteAccount": "Elimina account",
+    "profile.deleteWarning": "Questa azione elimina definitivamente account, profilo, commenti, risposte ai tuoi commenti (anche di altri lettori), Mi piace, valutazioni e dati associati. Le copie di backup possono rimanere fino alla scadenza. L’azione è irreversibile.",
+    "profile.deleteConfirm": "Digita DELETE per confermare.",
+    "profile.deleteCancel": "Annulla",
+    "profile.deleting": "Eliminazione…",
+    "profile.deletePermanent": "Elimina definitivamente",
+    "profile.deleteUnavailable": "Eliminazione temporaneamente non disponibile. Contatta l’assistenza.",
+    "profile.deleteError": "Impossibile confermare l’eliminazione. Riprova o contatta l’assistenza."
   },
   "pt": {
     "profile.title": "Seu perfil",
@@ -129,7 +174,16 @@
     "profile.noRatings": "Você ainda não avaliou nenhuma história.",
     "profile.stars": "{count} de 5 estrelas",
     "profile.account": "Sua conta",
-    "profile.deletion": "Para solicitar a exclusão da sua conta e dos dados associados, envie um e-mail para {email} usando o endereço vinculado à sua conta."
+    "profile.deletion": "Para solicitar a exclusão da sua conta e dos dados associados, envie um e-mail para {email} usando o endereço vinculado à sua conta.",
+    "profile.nameTaken": "Este nome de exibição já está em uso. Escolha outro.",
+    "profile.deleteAccount": "Excluir conta",
+    "profile.deleteWarning": "Isso exclui permanentemente sua conta, perfil, comentários, respostas aos seus comentários (inclusive de outros leitores), curtidas, avaliações e dados associados. Cópias de segurança podem permanecer até expirarem. Esta ação não pode ser desfeita.",
+    "profile.deleteConfirm": "Digite DELETE para confirmar.",
+    "profile.deleteCancel": "Cancelar",
+    "profile.deleting": "Excluindo…",
+    "profile.deletePermanent": "Excluir permanentemente",
+    "profile.deleteUnavailable": "A exclusão está temporariamente indisponível. Contate o suporte.",
+    "profile.deleteError": "Não foi possível confirmar a exclusão. Tente novamente ou contate o suporte."
   },
   "zh-CN": {
     "profile.title": "您的个人资料",
@@ -151,7 +205,16 @@
     "profile.noRatings": "您还没有为任何故事评分。",
     "profile.stars": "5 星中的 {count} 星",
     "profile.account": "您的账户",
-    "profile.deletion": "如需申请删除您的账户及相关数据，请使用账户关联的电子邮件地址发送邮件至 {email}。"
+    "profile.deletion": "如需申请删除您的账户及相关数据，请使用账户关联的电子邮件地址发送邮件至 {email}。",
+    "profile.nameTaken": "此显示名称已被使用，请选择其他名称。",
+    "profile.deleteAccount": "删除账户",
+    "profile.deleteWarning": "此操作将永久删除您的账户、个人资料、评论、对您评论的回复（包括其他读者的回复）、点赞、评分及相关账户数据。备份可能保留至到期。此操作无法撤销。",
+    "profile.deleteConfirm": "输入 DELETE 以确认。",
+    "profile.deleteCancel": "取消",
+    "profile.deleting": "正在删除…",
+    "profile.deletePermanent": "永久删除",
+    "profile.deleteUnavailable": "账户删除暂时不可用，请联系支持。",
+    "profile.deleteError": "无法确认删除，请重试或联系支持。"
   },
   "ja": {
     "profile.title": "あなたのプロフィール",
@@ -173,7 +236,16 @@
     "profile.noRatings": "まだ評価した作品はありません。",
     "profile.stars": "5つ星中{count}つ星",
     "profile.account": "あなたのアカウント",
-    "profile.deletion": "アカウントと関連データの削除を希望する場合は、登録済みのメールアドレスから {email} までご連絡ください。"
+    "profile.deletion": "アカウントと関連データの削除を希望する場合は、登録済みのメールアドレスから {email} までご連絡ください。",
+    "profile.nameTaken": "この表示名は既に使用されています。別の名前を選んでください。",
+    "profile.deleteAccount": "アカウントを削除",
+    "profile.deleteWarning": "アカウント、プロフィール、コメント、コメントへの返信（他の読者の返信を含む）、いいね、評価、関連データが完全に削除されます。バックアップは保存期限まで残る場合があります。この操作は取り消せません。",
+    "profile.deleteConfirm": "確認のため DELETE と入力してください。",
+    "profile.deleteCancel": "キャンセル",
+    "profile.deleting": "削除中…",
+    "profile.deletePermanent": "完全に削除",
+    "profile.deleteUnavailable": "現在アカウントを削除できません。サポートにお問い合わせください。",
+    "profile.deleteError": "削除を確認できませんでした。再試行するかサポートにお問い合わせください。"
   },
   "ko": {
     "profile.title": "내 프로필",
@@ -195,7 +267,16 @@
     "profile.noRatings": "아직 평가한 작품이 없습니다.",
     "profile.stars": "별 5개 중 {count}개",
     "profile.account": "내 계정",
-    "profile.deletion": "계정 및 관련 데이터의 삭제를 요청하려면 계정에 등록된 이메일 주소로 {email}에 문의하세요."
+    "profile.deletion": "계정 및 관련 데이터의 삭제를 요청하려면 계정에 등록된 이메일 주소로 {email}에 문의하세요.",
+    "profile.nameTaken": "이미 사용 중인 표시 이름입니다. 다른 이름을 선택하세요.",
+    "profile.deleteAccount": "계정 삭제",
+    "profile.deleteWarning": "계정, 프로필, 댓글, 내 댓글에 대한 답글(다른 독자의 답글 포함), 좋아요, 평가 및 관련 계정 데이터가 영구 삭제됩니다. 백업은 보관 기간이 끝날 때까지 남을 수 있습니다. 이 작업은 취소할 수 없습니다.",
+    "profile.deleteConfirm": "확인하려면 DELETE를 입력하세요.",
+    "profile.deleteCancel": "취소",
+    "profile.deleting": "삭제 중…",
+    "profile.deletePermanent": "영구 삭제",
+    "profile.deleteUnavailable": "현재 계정 삭제를 사용할 수 없습니다. 지원팀에 문의하세요.",
+    "profile.deleteError": "삭제를 확인할 수 없습니다. 다시 시도하거나 지원팀에 문의하세요."
   },
   "ar": {
     "profile.title": "ملفك الشخصي",
@@ -217,7 +298,16 @@
     "profile.noRatings": "لم تقيّم أي قصة بعد.",
     "profile.stars": "{count} من 5 نجوم",
     "profile.account": "حسابك",
-    "profile.deletion": "لطلب حذف حسابك والبيانات المرتبطة به، أرسل رسالة إلى {email} من عنوان البريد الإلكتروني المرتبط بحسابك."
+    "profile.deletion": "لطلب حذف حسابك والبيانات المرتبطة به، أرسل رسالة إلى {email} من عنوان البريد الإلكتروني المرتبط بحسابك.",
+    "profile.nameTaken": "اسم العرض هذا مستخدم بالفعل. يرجى اختيار اسم آخر.",
+    "profile.deleteAccount": "حذف الحساب",
+    "profile.deleteWarning": "سيؤدي هذا إلى حذف حسابك وملفك الشخصي وتعليقاتك والردود عليها (بما فيها ردود القراء الآخرين) والإعجابات والتقييمات وبيانات الحساب المرتبطة بها نهائياً. قد تبقى النسخ الاحتياطية حتى انتهاء مدة الاحتفاظ بها. لا يمكن التراجع عن هذا الإجراء.",
+    "profile.deleteConfirm": "اكتب DELETE للتأكيد.",
+    "profile.deleteCancel": "إلغاء",
+    "profile.deleting": "جارٍ الحذف…",
+    "profile.deletePermanent": "حذف نهائي",
+    "profile.deleteUnavailable": "حذف الحساب غير متاح مؤقتاً. تواصل مع الدعم.",
+    "profile.deleteError": "تعذر تأكيد الحذف. حاول مرة أخرى أو تواصل مع الدعم."
   },
   "hi": {
     "profile.title": "आपकी प्रोफ़ाइल",
@@ -239,7 +329,16 @@
     "profile.noRatings": "आपने अभी तक किसी कहानी को रेटिंग नहीं दी है।",
     "profile.stars": "5 में से {count} स्टार",
     "profile.account": "आपका खाता",
-    "profile.deletion": "अपना खाता और उससे जुड़ा डेटा हटाने का अनुरोध करने के लिए अपने खाते से जुड़े ईमेल पते से {email} पर ईमेल भेजें।"
+    "profile.deletion": "अपना खाता और उससे जुड़ा डेटा हटाने का अनुरोध करने के लिए अपने खाते से जुड़े ईमेल पते से {email} पर ईमेल भेजें।",
+    "profile.nameTaken": "यह प्रदर्शित नाम पहले से उपयोग में है। कृपया दूसरा नाम चुनें।",
+    "profile.deleteAccount": "खाता हटाएँ",
+    "profile.deleteWarning": "इससे आपका खाता, प्रोफ़ाइल, टिप्पणियाँ, आपकी टिप्पणियों के जवाब (अन्य पाठकों के जवाब सहित), पसंद, रेटिंग और संबंधित खाता डेटा स्थायी रूप से हट जाएँगे। बैकअप उनकी अवधि समाप्त होने तक रह सकते हैं। यह कार्रवाई वापस नहीं ली जा सकती।",
+    "profile.deleteConfirm": "पुष्टि के लिए DELETE लिखें।",
+    "profile.deleteCancel": "रद्द करें",
+    "profile.deleting": "हटाया जा रहा है…",
+    "profile.deletePermanent": "स्थायी रूप से हटाएँ",
+    "profile.deleteUnavailable": "खाता हटाने की सुविधा अस्थायी रूप से उपलब्ध नहीं है। सहायता से संपर्क करें।",
+    "profile.deleteError": "हटाने की पुष्टि नहीं हो सकी। फिर कोशिश करें या सहायता से संपर्क करें।"
   },
   "ru": {
     "profile.title": "Ваш профиль",
@@ -261,6 +360,15 @@
     "profile.noRatings": "Вы ещё не оценили ни одной истории.",
     "profile.stars": "Оценка: {count} из 5",
     "profile.account": "Ваш аккаунт",
-    "profile.deletion": "Чтобы запросить удаление аккаунта и связанных с ним данных, отправьте письмо на {email} с адреса электронной почты, привязанного к вашему аккаунту."
+    "profile.deletion": "Чтобы запросить удаление аккаунта и связанных с ним данных, отправьте письмо на {email} с адреса электронной почты, привязанного к вашему аккаунту.",
+    "profile.nameTaken": "Это отображаемое имя уже занято. Выберите другое.",
+    "profile.deleteAccount": "Удалить аккаунт",
+    "profile.deleteWarning": "Ваш аккаунт, профиль, комментарии, ответы на ваши комментарии (включая ответы других читателей), отметки «Нравится», оценки и связанные данные будут удалены навсегда. Резервные копии могут сохраняться до окончания срока хранения. Отменить это действие невозможно.",
+    "profile.deleteConfirm": "Введите DELETE для подтверждения.",
+    "profile.deleteCancel": "Отмена",
+    "profile.deleting": "Удаление…",
+    "profile.deletePermanent": "Удалить навсегда",
+    "profile.deleteUnavailable": "Удаление аккаунта временно недоступно. Обратитесь в поддержку.",
+    "profile.deleteError": "Не удалось подтвердить удаление. Повторите попытку или обратитесь в поддержку."
   }
 }

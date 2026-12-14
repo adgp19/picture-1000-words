@@ -10,6 +10,7 @@ import { getStory } from "@/lib/stories";
 
 import SiteLink from "@/components/SiteLink";
 import SignInModal from "./SignInModal";
+import DeleteAccount from "./DeleteAccount";
 
 const SUPPORT_EMAIL =
   "support@pictureonethousandwords.com";
@@ -220,7 +221,7 @@ function ProfileContent({ user, supabase }) {
         error.message
       );
 
-      setStatus("profile.saveError");
+      setStatus(error.code === "23505" ? "profile.nameTaken" : "profile.saveError");
     } finally {
       setSaving(false);
     }
@@ -407,6 +408,8 @@ function ProfileContent({ user, supabase }) {
       )}
 
       <h3>{t("profile.account")}</h3>
+
+      <DeleteAccount supabase={supabase} userId={user.id} />
 
       <p>
         {renderDeletionMessage()}

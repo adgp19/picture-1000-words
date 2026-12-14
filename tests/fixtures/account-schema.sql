@@ -1,0 +1,25 @@
+-- Minimal disposable fixture for account integration; not a full production schema.
+CREATE SCHEMA IF NOT EXISTS private;
+CREATE TABLE public.profiles(id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE, display_name text NOT NULL CHECK(char_length(display_name) BETWEEN 2 AND 30), created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE public.likes(user_id uuid REFERENCES auth.users(id) ON DELETE CASCADE, story text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(user_id,story));
+CREATE TABLE public.ratings(user_id uuid REFERENCES auth.users(id) ON DELETE CASCADE, story text NOT NULL, stars smallint NOT NULL CHECK(stars BETWEEN 1 AND 5), created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(user_id,story));
+CREATE TABLE public.moderation_log(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, admin_id uuid NOT NULL, comment_id bigint NOT NULL, story text NOT NULL, action text NOT NULL, report_count integer NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now());
+CREATE FUNCTION public.handle_new_user() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN INSERT INTO public.profiles(id,display_name) VALUES(NEW.id,'Reader '||substr(replace(NEW.id::text,'-',''),1,5)); RETURN NEW; END; $$;
+CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.likes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.ratings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.moderation_log ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.profiles,public.likes,public.ratings,public.moderation_log FROM PUBLIC,anon,authenticated;
+GRANT ALL ON public.profiles,public.likes,public.ratings,public.moderation_log TO service_role;
+GRANT SELECT ON public.profiles TO anon,authenticated;
+GRANT UPDATE(display_name) ON public.profiles TO authenticated;
+GRANT SELECT ON public.likes,public.ratings TO authenticated;
+GRANT INSERT(user_id,story) ON public.likes TO authenticated;
+GRANT INSERT(user_id,story,stars) ON public.ratings TO authenticated;
+CREATE POLICY profile_read ON public.profiles FOR SELECT USING(true);
+CREATE POLICY profile_update ON public.profiles FOR UPDATE USING(auth.uid()=id) WITH CHECK(auth.uid()=id);
+CREATE POLICY like_read ON public.likes FOR SELECT USING(auth.uid()=user_id);
+CREATE POLICY like_insert ON public.likes FOR INSERT WITH CHECK(auth.uid()=user_id);
+CREATE POLICY rating_read ON public.ratings FOR SELECT USING(auth.uid()=user_id);
+CREATE POLICY rating_insert ON public.ratings FOR INSERT WITH CHECK(auth.uid()=user_id);
