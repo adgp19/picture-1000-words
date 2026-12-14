@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { ENTRIES } from "../lib/stories.js";
 
-import { censor } from "../lib/community-filter.mjs";
+import { censor, hasLink } from "../lib/community-filter.mjs";
 
 assert.equal(censor("@SH1T_42, fuck123!"), "@****_42, ****123!");
 assert.equal(censor("F\u200BuCk and shít"), "***** and ****");
@@ -12,6 +12,14 @@ assert.equal(censor("No matching words."), "No matching words.");
 
 assert.equal(censor("@Pussy: pussy! Pu$$y_42 pussies"), "@*****: *****! *****_42 *******");
 assert.equal(censor("pussycat"), "pussycat");
+
+for (const link of ["https://example.com", "www.test.org", "bit.ly/abc", "example [dot] com",
+  "example。com", "例子.中国", "127.0.0.1", "a\u200bb.co", "[title](https://example.com)"]) {
+  assert.ok(hasLink(link), link);
+}
+for (const text of ["@Reader", "Dr. Smith", "3.14", "Nice. Thanks!", "Wait... what?"]) {
+  assert.ok(!hasLink(text), text);
+}
 
 const slugs = ENTRIES.map(entry => entry.file);
 const legacySlugs = ["the-lights","now-boarding","sunset-by-the-sea","room-537","weeping-angel","the-arrival","ashes-to-ashes","black-chariot","can-you-see-the-light","the-bison","nothing-but-the-truth"];

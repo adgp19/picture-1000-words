@@ -1,6 +1,6 @@
 "use client";
 
-import { censor } from "@/lib/community-filter.mjs";
+import { censor, hasLink } from "@/lib/community-filter.mjs";
 
 import { useEffect, useState } from "react";
 
@@ -192,6 +192,10 @@ function ProfileContent({ user, supabase }) {
   async function saveName(event) {
     event.preventDefault();
 
+    if (hasLink(name)) {
+      setStatus("common.noLinks");
+      return;
+    }
     const value = censor(name.trim());
 
     if (
@@ -223,6 +227,10 @@ function ProfileContent({ user, supabase }) {
         error.message
       );
 
+      if (error.message === "community_links_not_allowed") {
+        setStatus("common.noLinks");
+        return;
+      }
       setStatus(error.code === "23505" ? "profile.nameTaken" : "profile.saveError");
     } finally {
       setSaving(false);
