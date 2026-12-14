@@ -1,0 +1,81 @@
+<svg width="135" height="135" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 135 135" preserveAspectRatio="none">
+<defs>
+ <g id="leaf" stroke="#26351a" stroke-width=".65">
+  <path fill="#66783b" d="M0 0Q-13-9 -3-20L1-29Q17-7 0 0Z"/>
+  <path fill="#94a554" stroke="none" d="M0 0Q-12-9 -3-20L1-28Q-3-16 0 0"/>
+  <path fill="none" stroke="#d2ce83" d="M0 3Q-3-12 1-25M-1-7L5-15M-1-12L-6-18"/>
+ </g>
+</defs>
+<g transform="rotate(0 67.5 67.5)"><polyline points="0,10 15,12 30,11 45,8 60,9 75,11 90,12 105,9 120,8 135,10" fill="none" stroke="#414d23" stroke-width="0.9880000000000001" stroke-linejoin="round"/>
+<use href="#leaf" transform="translate(15 12) rotate(53) scale(0.35)"/>
+<use href="#leaf" transform="translate(15 12) rotate(131) scale(0.38)"/>
+<use href="#leaf" transform="translate(30 11) rotate(36) scale(0.38)"/>
+<use href="#leaf" transform="translate(30 11) rotate(128) scale(0.25)"/>
+<use href="#leaf" transform="translate(45 8) rotate(33) scale(0.25)"/>
+<use href="#leaf" transform="translate(45 8) rotate(139) scale(0.28)"/>
+<use href="#leaf" transform="translate(60 9) rotate(36) scale(0.28)"/>
+<use href="#leaf" transform="translate(60 9) rotate(156) scale(0.32)"/>
+<use href="#leaf" transform="translate(75 11) rotate(56) scale(0.32)"/>
+<use href="#leaf" transform="translate(75 11) rotate(136) scale(0.35)"/>
+<use href="#leaf" transform="translate(90 12) rotate(39) scale(0.35)"/>
+<use href="#leaf" transform="translate(90 12) rotate(133) scale(0.38)"/>
+<use href="#leaf" transform="translate(105 9) rotate(28) scale(0.38)"/>
+<use href="#leaf" transform="translate(105 9) rotate(136) scale(0.25)"/>
+<use href="#leaf" transform="translate(120 8) rotate(31) scale(0.25)"/>
+<use href="#leaf" transform="translate(120 8) rotate(153) scale(0.28)"/>
+</g>
+<g transform="rotate(90 67.5 67.5)"><polyline points="0,10 15,12 30,11 45,8 60,9 75,11 90,12 105,9 120,8 135,10" fill="none" stroke="#414d23" stroke-width="0.9880000000000001" stroke-linejoin="round"/>
+<use href="#leaf" transform="translate(15 12) rotate(53) scale(0.35)"/>
+<use href="#leaf" transform="translate(15 12) rotate(131) scale(0.38)"/>
+<use href="#leaf" transform="translate(30 11) rotate(36) scale(0.38)"/>
+<use href="#leaf" transform="translate(30 11) rotate(128) scale(0.25)"/>
+<use href="#leaf" transform="translate(45 8) rotate(33) scale(0.25)"/>
+<use href="#leaf" transform="translate(45 8) rotate(139) scale(0.28)"/>
+<use href="#leaf" transform="translate(60 9) rotate(36) scale(0.28)"/>
+<use href="#leaf" transform="translate(60 9) rotate(156) scale(0.32)"/>
+<use href="#leaf" transform="translate(75 11) rotate(56) scale(0.32)"/>
+<use href="#leaf" transform="translate(75 11) rotate(136) scale(0.35)"/>
+<use href="#leaf" transform="translate(90 12) rotate(39) scale(0.35)"/>
+<use href="#leaf" transform="translate(90 12) rotate(133) scale(0.38)"/>
+<use href="#leaf" transform="translate(105 9) rotate(28) scale(0.38)"/>
+<use href="#leaf" transform="translate(105 9) rotate(136) scale(0.25)"/>
+<use href="#leaf" transform="translate(120 8) rotate(31) scale(0.25)"/>
+<use href="#leaf" transform="translate(120 8) rotate(153) scale(0.28)"/>
+</g>
+<g transform="rotate(180 67.5 67.5)"><polyline points="0,10 15,12 30,11 45,8 60,9 75,11 90,12 105,9 120,8 135,10" fill="none" stroke="#414d23" stroke-width="0.9880000000000001" stroke-linejoin="round"/>
+<use href="#leaf" transform="translate(15 12) rotate(53) scale(0.35)"/>
+<use href="#leaf" transform="translate(15 12) rotate(131) scale(0.38)"/>
+<use href="#leaf" transform="translate(30 11) rotate(36) scale(0.38)"/>
+<use href="#leaf" transform="translate(30 11) rotate(128) scale(0.25)"/>
+<use href="#leaf" transform="translate(45 8) rotate(33) scale(0.25)"/>
+<use href="#leaf" transform="translate(45 8) rotate(139) scale(0.28)"/>
+<use href="#leaf" transform="translate(60 9) rotate(36) scale(0.28)"/>
+<use href="#leaf" transform="translate(60 9) rotate(156) scale(0.32)"/>
+<use href="#leaf" transform="translate(75 11) rotate(56) scale(0.32)"/>
+<use href="#leaf" transform="translate(75 11) rotate(136) scale(0.35)"/>
+<use href="#leaf" transform="translate(90 12) rotate(39) scale(0.35)"/>
+<use href="#leaf" transform="translate(90 12) rotate(133) scale(0.38)"/>
+<use href="#leaf" transform="translate(105 9) rotate(28) scale(0.38)"/>
+<use href="#leaf" transform="translate(105 9) rotate(136) scale(0.25)"/>
+<use href="#leaf" transform="translate(120 8) rotate(31) scale(0.25)"/>
+<use href="#leaf" transform="translate(120 8) rotate(153) scale(0.28)"/>
+</g>
+<g transform="rotate(270 67.5 67.5)"><polyline points="0,10 15,12 30,11 45,8 60,9 75,11 90,12 105,9 120,8 135,10" fill="none" stroke="#414d23" stroke-width="0.9880000000000001" stroke-linejoin="round"/>
+<use href="#leaf" transform="translate(15 12) rotate(53) scale(0.35)"/>
+<use href="#leaf" transform="translate(15 12) rotate(131) scale(0.38)"/>
+<use href="#leaf" transform="translate(30 11) rotate(36) scale(0.38)"/>
+<use href="#leaf" transform="translate(30 11) rotate(128) scale(0.25)"/>
+<use href="#leaf" transform="translate(45 8) rotate(33) scale(0.25)"/>
+<use href="#leaf" transform="translate(45 8) rotate(139) scale(0.28)"/>
+<use href="#leaf" transform="translate(60 9) rotate(36) scale(0.28)"/>
+<use href="#leaf" transform="translate(60 9) rotate(156) scale(0.32)"/>
+<use href="#leaf" transform="translate(75 11) rotate(56) scale(0.32)"/>
+<use href="#leaf" transform="translate(75 11) rotate(136) scale(0.35)"/>
+<use href="#leaf" transform="translate(90 12) rotate(39) scale(0.35)"/>
+<use href="#leaf" transform="translate(90 12) rotate(133) scale(0.38)"/>
+<use href="#leaf" transform="translate(105 9) rotate(28) scale(0.38)"/>
+<use href="#leaf" transform="translate(105 9) rotate(136) scale(0.25)"/>
+<use href="#leaf" transform="translate(120 8) rotate(31) scale(0.25)"/>
+<use href="#leaf" transform="translate(120 8) rotate(153) scale(0.28)"/>
+</g>
+</svg>
