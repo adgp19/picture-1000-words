@@ -46,6 +46,19 @@ try {
   await page.keyboard.press("Enter");
   assert.equal(await page.evaluate(() => document.activeElement?.id), "main-content");
   assert.equal(await page.locator("#nav-home").getAttribute("aria-current"), "page");
+  assert.equal(await page.locator("#prints").count(), 0, "No gallery on About");
+  const iconPaths = await page.locator('link[rel="icon"]').evaluateAll(nodes =>
+    nodes.map(node => new URL(node.href).pathname));
+  assert.ok(iconPaths.includes("/favicon.ico") || iconPaths.includes("/dandelion-96.png"));
+  for (const icon of iconPaths) assert.equal((await context.request.get(base + icon)).status(), 200);
+  const bloom = page.locator(".blossom");
+  await bloom.focus();
+  await page.keyboard.press("Enter");
+  const suggestion = page.locator(".suggestion a");
+  const firstPick = await suggestion.getAttribute("href");
+  assert.ok(slugs.some(slug => firstPick === "/stories/" + slug));
+  await bloom.click();
+  assert.notEqual(await suggestion.getAttribute("href"), firstPick);
   await page.locator("#nav-gallery").click();
   await page.waitForURL(base + "/gallery");
   assert.equal(await page.locator("#nav-gallery").getAttribute("aria-current"), "page");
@@ -56,21 +69,39 @@ try {
   page.on("request", recordTextRequest);
   await visit("/gallery");
   await page.locator("#gsearch").waitFor();
-  const cards = page.locator('#grid-fiction a.card, #grid-nonfiction a.card');
+  const cards = page.locator('#prints a.card');
   const counts = await cards.locator("small").allTextContents();
   assert.equal(counts.length, ENTRIES.length);
   assert.equal(await cards.count(), ENTRIES.length);
   const hrefs = await cards.evaluateAll(elements => elements.map(el => el.getAttribute("href")));
   assert.deepEqual(hrefs.sort(), slugs.map(slug => "/stories/" + slug).sort());
   for (const category of ["fiction", "nonfiction"]) {
-    assert.equal(await page.locator("#grid-" + category + " a.card").count(), ENTRIES.filter(entry => entry.category === category).length);
+    assert.equal(await page.locator(`#prints a.card[data-category="${category}"]`).count(), ENTRIES.filter(entry => entry.category === category).length);
   }
   assert.ok(counts.every(text => /\bWords:\s*[1-9][\d,]*\b/i.test(text)), JSON.stringify(counts));
   for (const thumbnail of await cards.locator("img").all()) {
     await thumbnail.scrollIntoViewIfNeeded();
     assert.ok(await thumbnail.evaluate(async img => { await img.decode(); return img.naturalWidth > 0 && new URL(img.currentSrc).pathname === "/_next/image"; }), "Gallery thumbnail must load through image optimization");
   }
+  const line = page.locator("#prints");
+  await page.locator("#gsort").selectOption("old");
+  await page.waitForFunction(() => document.querySelector("#prints").scrollLeft === 0);
+  await page.locator('.transport button').last().click();
+  await page.waitForFunction(() => document.querySelector("#prints").scrollLeft > 10);
+  await page.locator("#gcategory").selectOption("fiction");
+  assert.equal(await line.evaluate(el => el.scrollLeft), 0);
+  assert.equal(await cards.count(), ENTRIES.filter(e => e.category === "fiction").length);
+  await page.locator("#gcategory").selectOption("all");
+  await page.locator('#prints a.card').first().focus();
+  await page.keyboard.press("End");
+  await page.waitForFunction(() => document.activeElement === document.querySelector("#prints").lastElementChild);
+  await page.locator("#gsearch").fill("no story has this exact title 987");
+  await page.locator("#gallery .empty").waitFor();
+  assert.equal(await cards.count(), 0);
   await page.locator("#gsearch").fill("the bison");
+  await page.waitForFunction(() => document.querySelector("#prints")?.scrollLeft === 0);
+  await page.locator('.transport button:disabled').nth(1).waitFor();
+  assert.equal(await page.locator(".frames span").count(), await cards.count());
   await page.locator('a.card[href="/stories/the-bison"]').waitFor();
   await page.locator("#count").filter({ hasText: new RegExp(`\\d+ of ${ENTRIES.length} stories`) }).waitFor();
   assert.ok(await cards.count() < ENTRIES.length, "Search should filter the catalog");
@@ -116,12 +147,15 @@ try {
     console.log("PASS SEO:", path);
   }
   console.log("PASS sitemap and preview robots");
+  await page.setViewportSize({ width: 1360, height: 870 });
   for (const slug of slugs) {
     await visit("/stories/" + slug);
     await page.locator("#story p").first().waitFor();
     assert.ok((await page.locator("#story").innerText()).length > 100, slug);
     assert.ok(await page.locator("#pic").evaluate(img => img.complete && img.naturalWidth > 0).catch(() => false) || await page.locator("#pic").evaluate(img => img.decode().then(() => true)), slug);
     assert.ok(await page.locator("#pic").evaluate(img => new URL(img.currentSrc).pathname === "/_next/image" && img.width > 0 && img.height > 0), slug);
+    assert.ok(await page.locator("#pic").evaluate(img => img.offsetWidth <= 600 && img.offsetHeight <= 620 && img.offsetWidth * img.offsetHeight >= 195000 && parseFloat(getComputedStyle(img).borderTopWidth) > 0));
+    assert.ok(await page.locator("#story").evaluate(story => story.offsetWidth <= 620));
     const year = ENTRIES.find(entry => entry.file === slug).credit?.year;
     if (year) {
       assert.ok((await page.locator("#cap").innerText()).trim().endsWith("(" + year + ")"), slug + ": credit year must not contain grouping separators");
@@ -181,6 +215,34 @@ try {
     await visit("/stories/the-lights");
     await page.locator("#rx-actions button.react").waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Story overflow at " + width);
+  }
+  // Tilted photos can snap a few pixels short of their nominal positions.
+  const touch = await browser.newContext({
+    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce",
+  });
+  try {
+    await touch.route("**/*", route => new URL(route.request().url()).origin === base
+      ? route.continue() : route.abort());
+    const phone = await touch.newPage();
+    await phone.goto(base + "/");
+    await phone.locator("#lang").waitFor();
+    await phone.locator(".blossom").tap();
+    await phone.locator(".suggestion a").waitFor({timeout: 5000});
+    await phone.goto(base + "/gallery");
+    const forward = phone.locator(".transport button").last();
+    const back = phone.locator(".transport button").first();
+    for (const [button, sign] of [[forward, 1], [back, -1]]) {
+      for (let n = 1; n < ENTRIES.length; n++) {
+        const from = await phone.locator("#prints").evaluate(el => el.scrollLeft);
+        await button.tap();
+        await phone.waitForFunction(({ from, sign }) =>
+          (document.querySelector("#prints").scrollLeft - from) * sign > 80,
+          { from, sign }, { timeout: 3000 });
+      }
+    }
+    await phone.waitForFunction(() => document.querySelector("#prints").scrollLeft < 2);
+  } finally {
+    await touch.close();
   }
   // Prevent regressions against the verified zero-violation baseline.
   await page.setViewportSize({ width: 1440, height: 900 });

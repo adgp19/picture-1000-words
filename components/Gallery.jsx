@@ -16,6 +16,7 @@ import { getTranslation } from "@/lib/translations";
 import { useTranslation } from "@/contexts/useTranslation";
 import { useGalleryStats } from "@/contexts/useGalleryStats";
 
+import PrintLine from "./PrintLine";
 import StoryCard from "@/components/StoryCard";
 
 export default function Gallery({ counts }) {
@@ -106,43 +107,12 @@ export default function Gallery({ counts }) {
     setSort("new");
   }
 
-  function renderCategory(storyCategory) {
-    const entries = visibleEntries.filter(
-      entry => entry.category === storyCategory
-    );
-
-    const categoryExists = ENTRIES.some(
-      entry => entry.category === storyCategory
-    );
-
-    if (entries.length === 0) {
-      return (
-        <p className="empty">
-          {categoryExists
-            ? t("gallery.noMatch")
-            : t("gallery.empty")}
-        </p>
-      );
-    }
-
-    return entries.map(entry => (
-      <StoryCard
-        key={entry.file}
-        entry={entry}
-        words={counts[entry.file]}
-        stats={stats[entry.file]}
-        liked={likedStories.has(entry.file)}
-        statsLoading={statsLoading}
-        statsError={statsError}
-      />
-    ));
-  }
-
   return (
-    <section id="gallery">
-      <h2 style={{ textAlign: "center" }}>
-        Gallery
-      </h2>
+    <section id="gallery" aria-labelledby="gallery-title">
+      <div className="collection-heading">
+        <h2 id="gallery-title">Gallery</h2>
+        <p>One picture. One thousand words. One story.</p>
+      </div>
 
       <div
         className="gallery-dynamic notranslate"
@@ -273,36 +243,28 @@ export default function Gallery({ counts }) {
           </p>
         )}
 
-        {category !== "nonfiction" && (
-          <>
-            <h3 className="shead">
-              {t("gallery.fiction")}
-            </h3>
-
-            <div
-              className="grid"
-              id="grid-fiction"
-            >
-              {renderCategory("fiction")}
-            </div>
-          </>
+        {visibleEntries.length ? (
+          <PrintLine
+            key={JSON.stringify([query, category, sort, language, visibleEntries.map(e => e.file)])}
+            direction={direction}
+            count={visibleEntries.length}
+          >
+            {visibleEntries.map((entry, index) => (
+              <StoryCard
+                key={entry.file}
+                eager={index === 0}
+                entry={entry}
+                words={counts[entry.file]}
+                stats={stats[entry.file]}
+                liked={likedStories.has(entry.file)}
+                statsLoading={statsLoading}
+                statsError={statsError}
+              />
+            ))}
+          </PrintLine>
+        ) : (
+          <p className="empty">{t("gallery.noMatch")}</p>
         )}
-
-        {category !== "fiction" && (
-          <>
-            <h3 className="shead">
-              {t("gallery.nonfiction")}
-            </h3>
-
-            <div
-              className="grid"
-              id="grid-nonfiction"
-            >
-              {renderCategory("nonfiction")}
-            </div>
-          </>
-        )}
-
       </div>
     </section>
   );

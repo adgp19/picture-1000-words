@@ -14,6 +14,7 @@ import { useTranslation } from "@/contexts/useTranslation";
 export default function StoryCard({
   entry,
   words,
+  eager = false,
   stats,
   liked = false,
   statsLoading = false,
@@ -51,6 +52,7 @@ export default function StoryCard({
       translate="no"
       lang={language}
       dir={direction}
+      data-category={entry.category}
       data-idx={getStoryNumber(entry) - 1}
     >
       <span className="card-photo">
@@ -58,12 +60,13 @@ export default function StoryCard({
           src={imagePath(entry)}
           alt={entry.alt || entry.title}
           fill
-          sizes="(max-width: 450px) calc(100vw - 54px), (max-width: 680px) 45vw, 240px"
-          loading="lazy"
+          sizes="(max-width: 600px) 76vw, (max-width: 1000px) 42vw, 380px"
+          loading={eager ? "eager" : "lazy"}
         />
       </span>
 
       <small>
+        {t(`gallery.${entry.category}`)} ·{" "}
         {t("card.number", {
           number: numberFormat.format(
             getStoryNumber(entry)

@@ -7,8 +7,10 @@ import { AdminProvider } from "@/contexts/AdminContext";
 
 import "./globals.css";
 import "./community.css";
+import "./dandelion.css";
 
 export const metadata = {
+  icons: { icon: [{ url: "/dandelion-96.png", sizes: "96x96", type: "image/png" }] },
   metadataBase: new URL("https://www.pictureonethousandwords.com"),
   robots: { index: process.env.VERCEL_ENV === "production", follow: process.env.VERCEL_ENV === "production" },
   openGraph: { siteName: "A Picture Is Worth 1000 Words", type: "website", locale: "en_US" },

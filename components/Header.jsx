@@ -25,12 +25,10 @@ export default function Header() {
 
   return (
     <>
-      <header>
+      <header className="studio">
         <h1>
           A Picture Is Worth <span>1000</span> Words
         </h1>
-
-        <p>One picture. One thousand words. One story.</p>
 
         <nav className="topnav" aria-label="Main navigation">
           <Link
@@ -57,7 +55,7 @@ export default function Header() {
         <GoogleTranslate />
       </header>
 
-      <div className="strip"></div>
+
     </>
   );
 }
