@@ -1,5 +1,7 @@
 "use client";
 
+import { censor } from "@/lib/community-filter.mjs";
+
 import {
   useEffect,
   useState,
@@ -134,7 +136,7 @@ function CommentContent({ slug, user, supabase }) {
 
   function getName(comment) {
     return (
-      comment.profiles?.display_name ||
+      censor(comment.profiles?.display_name || "") ||
       t("comments.reader")
     );
   }
@@ -166,7 +168,7 @@ function CommentContent({ slug, user, supabase }) {
 
     setReplyDraft(
       comment.parent_id
-        ? `@${comment.profiles?.display_name || "Reader"} `
+        ? `@${getName(comment)} `
         : ""
     );
   }
@@ -478,7 +480,7 @@ function CommentContent({ slug, user, supabase }) {
         </div>
 
         <p className="cbody" dir="auto">
-          {comment.body}
+          {censor(comment.body)}
         </p>
 
         {replyTo === comment.id &&

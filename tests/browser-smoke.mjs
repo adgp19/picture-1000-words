@@ -3,6 +3,13 @@ import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { ENTRIES } from "../lib/stories.js";
 
+import { censor } from "../lib/community-filter.mjs";
+
+assert.equal(censor("@SH1T_42, fuck123!"), "@****_42, ****123!");
+assert.equal(censor("F\u200BuCk and shít"), "***** and ****");
+assert.equal(censor("Classical Scunthorpe, Dickson, 你好"), "Classical Scunthorpe, Dickson, 你好");
+assert.equal(censor("No matching words."), "No matching words.");
+
 const slugs = ENTRIES.map(entry => entry.file);
 const legacySlugs = ["the-lights","now-boarding","sunset-by-the-sea","room-537","weeping-angel","the-arrival","ashes-to-ashes","black-chariot","can-you-see-the-light","the-bison","nothing-but-the-truth"];
 assert.deepEqual(slugs.slice(0, legacySlugs.length), legacySlugs, "Preserve historical story numbering");
@@ -83,13 +90,9 @@ try {
     await thumbnail.scrollIntoViewIfNeeded();
     assert.ok(await thumbnail.evaluate(async img => { await img.decode(); return img.naturalWidth > 0 && new URL(img.currentSrc).pathname === "/_next/image"; }), "Gallery thumbnail must load through image optimization");
   }
-  const line = page.locator("#prints");
   await page.locator("#gsort").selectOption("old");
-  await page.waitForFunction(() => document.querySelector("#prints").scrollLeft === 0);
-  await page.locator('.transport button').last().click();
-  await page.waitForFunction(() => document.querySelector("#prints").scrollLeft > 10);
+  assert.equal(await page.locator(".transport").count(), 0);
   await page.locator("#gcategory").selectOption("fiction");
-  assert.equal(await line.evaluate(el => el.scrollLeft), 0);
   assert.equal(await cards.count(), ENTRIES.filter(e => e.category === "fiction").length);
   await page.locator("#gcategory").selectOption("all");
   await page.locator('#prints a.card').first().focus();
@@ -99,9 +102,6 @@ try {
   await page.locator("#gallery .empty").waitFor();
   assert.equal(await cards.count(), 0);
   await page.locator("#gsearch").fill("the bison");
-  await page.waitForFunction(() => document.querySelector("#prints")?.scrollLeft === 0);
-  await page.locator('.transport button:disabled').nth(1).waitFor();
-  assert.equal(await page.locator(".frames span").count(), await cards.count());
   await page.locator('a.card[href="/stories/the-bison"]').waitFor();
   await page.locator("#count").filter({ hasText: new RegExp(`\\d+ of ${ENTRIES.length} stories`) }).waitFor();
   assert.ok(await cards.count() < ENTRIES.length, "Search should filter the catalog");
@@ -218,11 +218,18 @@ try {
     await visit("/gallery");
     await page.locator("#gsearch").waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Gallery overflow at " + width);
+    const columns = width > 1000 ? 3 : width > 760 ? 2 : 1;
+    const layout = await cards.evaluateAll(nodes => nodes.map(node => ({
+      top: node.offsetTop, lights: getComputedStyle(node, "::after").display !== "none",
+    })));
+    assert.equal(layout.length, ENTRIES.length);
+    assert.equal(layout.filter(card => card.top === layout[0].top).length, columns);
+    layout.forEach((card, i) => assert.equal(card.lights, (i+1) % columns !== 0 && i+1 < layout.length));
     await visit("/stories/the-lights");
     await page.locator("#rx-actions button.react").waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Story overflow at " + width);
   }
-  // Tilted photos can snap a few pixels short of their nominal positions.
+  // Touch navigation follows the document scroll.
   const touch = await browser.newContext({
     viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce",
   });
@@ -235,18 +242,11 @@ try {
     await phone.locator(".blossom").tap();
     await phone.locator(".suggestion a").waitFor({timeout: 5000});
     await phone.goto(base + "/gallery");
-    const forward = phone.locator(".transport button").last();
-    const back = phone.locator(".transport button").first();
-    for (const [button, sign] of [[forward, 1], [back, -1]]) {
-      for (let n = 1; n < ENTRIES.length; n++) {
-        const from = await phone.locator("#prints").evaluate(el => el.scrollLeft);
-        await button.tap();
-        await phone.waitForFunction(({ from, sign }) =>
-          (document.querySelector("#prints").scrollLeft - from) * sign > 80,
-          { from, sign }, { timeout: 3000 });
-      }
-    }
-    await phone.waitForFunction(() => document.querySelector("#prints").scrollLeft < 2);
+    const last = phone.locator("#prints a.card").last();
+    await last.scrollIntoViewIfNeeded();
+    assert.ok(await phone.evaluate(() => scrollY > 0));
+    await last.tap();
+    await phone.locator("#entry").waitFor();
   } finally {
     await touch.close();
   }
