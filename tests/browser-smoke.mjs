@@ -10,6 +10,9 @@ assert.equal(censor("F\u200BuCk and shít"), "***** and ****");
 assert.equal(censor("Classical Scunthorpe, Dickson, 你好"), "Classical Scunthorpe, Dickson, 你好");
 assert.equal(censor("No matching words."), "No matching words.");
 
+assert.equal(censor("@Pussy: pussy! Pu$$y_42 pussies"), "@*****: *****! *****_42 *******");
+assert.equal(censor("pussycat"), "pussycat");
+
 const slugs = ENTRIES.map(entry => entry.file);
 const legacySlugs = ["the-lights","now-boarding","sunset-by-the-sea","room-537","weeping-angel","the-arrival","ashes-to-ashes","black-chariot","can-you-see-the-light","the-bison","nothing-but-the-truth"];
 assert.deepEqual(slugs.slice(0, legacySlugs.length), legacySlugs, "Preserve historical story numbering");

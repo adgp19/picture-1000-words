@@ -204,7 +204,7 @@ function CommentContent({ slug, user, supabase }) {
     try {
       const payload = {
         story: slug,
-        body,
+        body: censor(body),
       };
 
       if (isReply) {
