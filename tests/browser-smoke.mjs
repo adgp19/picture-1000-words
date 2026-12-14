@@ -56,21 +56,39 @@ try {
   page.on("request", recordTextRequest);
   await visit("/gallery");
   await page.locator("#gsearch").waitFor();
-  const cards = page.locator('#grid-fiction a.card, #grid-nonfiction a.card');
+  const cards = page.locator('#prints a.card');
   const counts = await cards.locator("small").allTextContents();
   assert.equal(counts.length, ENTRIES.length);
   assert.equal(await cards.count(), ENTRIES.length);
   const hrefs = await cards.evaluateAll(elements => elements.map(el => el.getAttribute("href")));
   assert.deepEqual(hrefs.sort(), slugs.map(slug => "/stories/" + slug).sort());
   for (const category of ["fiction", "nonfiction"]) {
-    assert.equal(await page.locator("#grid-" + category + " a.card").count(), ENTRIES.filter(entry => entry.category === category).length);
+    assert.equal(await page.locator(`#prints a.card[data-category="${category}"]`).count(), ENTRIES.filter(entry => entry.category === category).length);
   }
   assert.ok(counts.every(text => /\bWords:\s*[1-9][\d,]*\b/i.test(text)), JSON.stringify(counts));
   for (const thumbnail of await cards.locator("img").all()) {
     await thumbnail.scrollIntoViewIfNeeded();
     assert.ok(await thumbnail.evaluate(async img => { await img.decode(); return img.naturalWidth > 0 && new URL(img.currentSrc).pathname === "/_next/image"; }), "Gallery thumbnail must load through image optimization");
   }
+  const line = page.locator("#prints");
+  await page.locator("#gsort").selectOption("old");
+  await page.waitForFunction(() => document.querySelector("#prints").scrollLeft === 0);
+  await page.locator('.transport button').last().click();
+  await page.waitForFunction(() => document.querySelector("#prints").scrollLeft > 10);
+  await page.locator("#gcategory").selectOption("fiction");
+  assert.equal(await line.evaluate(el => el.scrollLeft), 0);
+  assert.equal(await cards.count(), ENTRIES.filter(e => e.category === "fiction").length);
+  await page.locator("#gcategory").selectOption("all");
+  await page.locator('#prints a.card').first().focus();
+  await page.keyboard.press("End");
+  await page.waitForFunction(() => document.activeElement === document.querySelector("#prints").lastElementChild);
+  await page.locator("#gsearch").fill("no story has this exact title 987");
+  await page.locator("#gallery .empty").waitFor();
+  assert.equal(await cards.count(), 0);
   await page.locator("#gsearch").fill("the bison");
+  await page.waitForFunction(() => document.querySelector("#prints")?.scrollLeft === 0);
+  await page.locator('.transport button:disabled').nth(1).waitFor();
+  assert.equal(await page.locator(".frames span").count(), await cards.count());
   await page.locator('a.card[href="/stories/the-bison"]').waitFor();
   await page.locator("#count").filter({ hasText: new RegExp(`\\d+ of ${ENTRIES.length} stories`) }).waitFor();
   assert.ok(await cards.count() < ENTRIES.length, "Search should filter the catalog");

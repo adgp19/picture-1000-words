@@ -1,10 +1,12 @@
+import Gallery from "@/components/Gallery";
+import { loadStoryCounts } from "@/lib/stories.server";
 import JsonLd from "@/components/JsonLd";
 import About from "@/components/About";
 import LegacyRedirect from "@/components/LegacyRedirect";
 
 export const metadata = { alternates: { canonical: "/" } };
 
-export default function Home() {
+export default async function Home() {
   return (
     <>
       <JsonLd data={{
@@ -15,6 +17,7 @@ export default function Home() {
         inLanguage: "en",
       }} />
       <LegacyRedirect />
+      <Gallery landing counts={await loadStoryCounts()} />
       <About />
     </>
   );

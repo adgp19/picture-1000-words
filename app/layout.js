@@ -7,6 +7,7 @@ import { AdminProvider } from "@/contexts/AdminContext";
 
 import "./globals.css";
 import "./community.css";
+import "./darkroom.css";
 
 export const metadata = {
   metadataBase: new URL("https://www.pictureonethousandwords.com"),
