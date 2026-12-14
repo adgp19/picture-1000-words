@@ -10,7 +10,7 @@ assert.equal(censor("F\u200BuCk and shít"), "***** and ****");
 assert.equal(censor("Classical Scunthorpe, Dickson, 你好"), "Classical Scunthorpe, Dickson, 你好");
 assert.equal(censor("No matching words."), "No matching words.");
 
-assert.equal(censor("@Pussy: pussy! Pu$y_42 pussies"), "@*****: *****! *****_42 *******");
+assert.equal(censor("@Pussy: pussy! Pu$$y_42 pussies"), "@*****: *****! *****_42 *******");
 assert.equal(censor("pussycat"), "pussycat");
 
 const slugs = ENTRIES.map(entry => entry.file);
