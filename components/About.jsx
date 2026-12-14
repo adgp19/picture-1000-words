@@ -21,13 +21,6 @@ export default function About() {
         <div className="invitation">
           <p className="eyebrow">About the project</p>
           <h2>One picture.<br /><em>A thousand words.</em></h2>
-          <p>Every picture has a story waiting behind it, real or not.
-            We start with a photograph and write a thousand words about
-            who was there, what just happened, or what might happen next.</p>
-          <p>No planning, no heavy editing. Just a photograph and a place to begin.</p>
-          <Link href="/gallery" id="enter" className="cta-button">
-            Browse the gallery <span aria-hidden="true">→</span>
-          </Link>
         </div>
         <button className="blossom" type="button" onClick={scatter}
           aria-label="Scatter the seeds to discover a story">
@@ -51,6 +44,15 @@ export default function About() {
             <span><small>Read a story</small><strong dir="auto">{story.title}</strong></span>
             <span aria-hidden="true">→</span>
           </Link>}
+        </div>
+        <div className="invitation intro-copy">
+          <p>Every picture has a story waiting behind it, real or not.
+            We start with a photograph and write a thousand words about
+            who was there, what just happened, or what might happen next.</p>
+          <p>No planning, no heavy editing. Just a photograph and a place to begin.</p>
+          <Link href="/gallery" id="enter" className="cta-button">
+            Browse the gallery <span aria-hidden="true">→</span>
+          </Link>
         </div>
       </div>
       <p className="notice">Some stories may include sensitive content. Read at your own discretion.</p>

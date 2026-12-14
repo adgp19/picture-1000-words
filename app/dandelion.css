@@ -37,10 +37,11 @@ body:has(#home) {
 }
 .meadow {
   position:relative;max-width:1480px;margin:auto;display:grid;align-items:center;
-  grid-template-columns:49% 51%;padding:0 var(--edge);
+  grid-template-columns:49% 51%;grid-template-rows:auto auto;align-content:center;padding:0 var(--edge);
   min-height:clamp(610px,76vh,920px);
 }
-.invitation {position:relative;z-index:1;padding-block:58px}
+.invitation {position:relative;z-index:1;grid-column:1;align-self:end;padding-top:54px}
+.invitation.intro-copy {align-self:start;padding:0 0 54px}
 .invitation p {font-size:clamp(17px,1.38vw,21px);line-height:1.6;max-width:46ch;color:#f7e4e6}
 .invitation .eyebrow,.suggestion small {
   font:600 12px/1.5 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#ffbed1;
@@ -55,7 +56,7 @@ body:has(#home) {
 .invitation .cta-button:hover {background:#ffd3df}
 .invitation .cta-button:focus-visible {outline-color:white}
 .blossom,.blossom:hover:not(:disabled) {
-  position:relative;cursor:pointer;display:block;border:none;background:none;
+  grid-column:2;grid-row:1/3;position:relative;cursor:pointer;display:block;border:none;background:none;
   color:white;container-type:inline-size;width:100%;padding:0;isolation:auto;
 }
 .blossom img {
@@ -65,7 +66,7 @@ body:has(#home) {
 }
 .blossom:is(:hover,:focus-visible) img {transform:rotate(2deg)}
 .whisper {
-  position:absolute;bottom:16%;left:41%;max-width:55%;font:italic clamp(15px,1.25vw,22px)/1.4 Georgia,serif;
+  position:absolute;bottom:25%;left:41%;max-width:55%;font:italic clamp(15px,1.25vw,22px)/1.4 Georgia,serif;
   letter-spacing:0;color:#ffe9ed;text-align:start;border-bottom:1px dashed #f6b2c5;padding-bottom:4px;
 }
 .gust i {
@@ -81,7 +82,7 @@ body:has(#home) {
   75% {opacity:.85}
   100% {opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--twist))}
 }
-.suggestion {position:absolute;right:var(--edge);bottom:4%;width:min(29%,390px)}
+.suggestion {position:absolute;right:var(--edge);bottom:2%;width:min(29%,390px)}
 .suggestion a {display:flex;gap:14px;align-items:center;padding:9px 15px 9px 9px;border-radius:10px;
   background:#260511f2;color:#fff3f2;text-decoration:none;box-shadow:0 14px 32px #1d000b73;border:1px solid #ec8da980}
 .suggestion a:hover {border-color:#fff}
@@ -93,8 +94,8 @@ footer {padding:23px 16px;border-top:1px solid #fff1ef24;font:14px/1.8 var(--mon
 /* The gallery keeps a single live selection. */
 #gallery {padding:28px 0 36px}
 .collection-heading {position:relative;text-align:center;padding:0 16px}
-.collection-heading::before {content:"";position:absolute;left:var(--edge);bottom:-20px;
-  width:min(16vw,220px);aspect-ratio:1.1;background:url('/1000words.jpg') center/contain no-repeat;
+.collection-heading::before {content:"";position:absolute;left:var(--edge);top:-14px;
+  width:min(14vw,165px);aspect-ratio:1.1;background:url('/1000words.jpg') center/contain no-repeat;
   mix-blend-mode:screen;mask-image:linear-gradient(black 66%,transparent);pointer-events:none}
 .collection-heading h2 {font:500 clamp(46px,5vw,76px)/1.15 'Playfair Display',Georgia,serif;letter-spacing:-.03em;margin:0}
 .collection-heading p {color:#ffdbdf;margin:8px 0 0;font:italic 18px/1.5 Georgia,serif}
@@ -204,10 +205,13 @@ main:has(#entry) {padding:26px 0 68px;max-width:none}
 }
 
 @media(max-width:900px) {
-  .meadow {grid-template-columns:1fr;min-height:0}
-  .invitation {padding:35px 0 0;max-width:580px;margin:auto}
-  .invitation h2 {font-size:clamp(33px,9.5vw,64px);margin:12px 0 22px}
-  .blossom {width:min(100%,510px);margin:auto}
+  .meadow {grid-template-columns:100%;grid-template-rows:auto;min-height:0;max-width:580px}
+  .invitation.intro-copy {padding:0 0 28px}
+  .meadow .blossom {grid-column:1;grid-row:auto}
+  .whisper {bottom:20%}
+  .invitation {padding:24px 0 0;width:100%;margin:auto}
+  .invitation h2 {font-size:clamp(33px,9.5vw,64px);margin:8px 0 0}
+  .blossom {width:min(100%,400px);margin:auto}
   .suggestion {position:static;width:min(100%,400px);margin:0 auto 16px}
   .collection-heading::before {display:none}
 }
