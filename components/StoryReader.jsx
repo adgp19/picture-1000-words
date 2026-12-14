@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useCatalog } from "@/contexts/useCatalog";
 import { photos } from "@/lib/story-images.generated";
 
 import { useEffect, useState } from "react";
@@ -13,19 +14,22 @@ import { navigateTo } from "@/lib/navigation";
 import StoryReactions from "@/components/community/StoryReactions";
 
 import {
-  ENTRIES,
+
   storyPath,
   wordCount,
 } from "@/lib/stories";
 
 
 export default function StoryReader({
-  index,
+  index: position,
+  publication,
   initialStory = null,
 }) {
   const router = useRouter();
-  const entry = ENTRIES[index];
-  const photo = photos[entry.image];
+  const ENTRIES = useCatalog();
+  const index = publication ? ENTRIES.findIndex(e => e.file === publication.file) : position;
+  const entry = publication ?? ENTRIES[index];
+  const photo = publication ? {src: "/" + entry.image, width: entry.width, height: entry.height} : photos[entry.image];
   // Ashes to Ashes is the reference aspect ratio for the reader.
   const photoScale = Math.sqrt((1170 / 1078) * (photo.width / photo.height));
 
@@ -181,7 +185,7 @@ export default function StoryReader({
         <span id="num">
           {t("card.number", {
             number: numberFormat.format(
-              index + 1
+              entry.number ?? index + 1
             ),
           })}
 
@@ -304,7 +308,7 @@ export default function StoryReader({
       >
         <button
           id="prev"
-          disabled={index === 0}
+          disabled={index <= 0}
           onClick={() => {
             if (index > 0) {
               navigateTo(
@@ -321,7 +325,7 @@ export default function StoryReader({
 
         <button
           id="next"
-          disabled={index === ENTRIES.length - 1}
+          disabled={index < 0 || index >= ENTRIES.length - 1}
           onClick={() => {
             if (index < ENTRIES.length - 1) {
               navigateTo(

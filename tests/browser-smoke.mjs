@@ -197,6 +197,9 @@ try {
   await visit("/admin");
   await page.getByRole("heading", { name: "Administrator sign in" }).waitFor();
   assert.equal(await page.locator(".moderation-panel").count(), 0);
+  await visit("/write");
+  await page.getByText(/Sign in with a writer or administrator account/).waitFor();
+  assert.equal(await page.getByText("New story", { exact: true }).count(), 0);
   await visit("/profile");
   await page.getByText("Sign in to see your liked stories and manage your profile.").waitFor();
   for (const width of [390, 1440]) {

@@ -1,0 +1,24 @@
+.desk {width:min(100%,88vw,640px);margin:32px auto 64px;line-height:1.6;overflow-wrap:anywhere;color:var(--ink)}
+.desk h1 {font:700 clamp(36px,5vw,58px)/1.2 "Playfair Display",Georgia,serif;margin:8px 0 22px}
+.desk h2 {margin:24px 0 12px;font:700 26px/1.35 "Playfair Display",Georgia,serif}
+.desk p {margin:14px 0;color:var(--muted)}
+.desk small,.desk a,.desk summary,.desk .desk-status {color:var(--accent)}
+.desk small {font:14px/1.4 var(--mono)}
+.desk fieldset {border:0;padding:0;min-width:0}
+.desk label {display:block;font:16px/1.4 var(--mono);margin:14px 0;color:var(--muted)}
+.desk :is(input,textarea,select,button) {box-sizing:border-box;display:block;max-width:100%;padding:11px 14px;border-radius:5px;color:var(--ink);background:#13160f;border:1px solid #838961;font:16px/1.5 Georgia,serif}
+.desk :is(input,select,textarea) {width:100%;margin-top:6px}
+.desk textarea {resize:vertical;line-height:1.8}
+.desk button,.desk summary {cursor:pointer;font:600 15px/1.45 var(--mono)}
+.desk button:hover,.desk button.primary {background:var(--accent);color:#10120e}
+.desk button:disabled {opacity:.6;cursor:default}
+.desk .desk-row,.desk .desk-tools {display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between;margin:12px 0;width:100%;text-align:start}
+.desk .desk-row>* {max-width:100%;min-width:0}
+.desk .desk-row:hover small {color:inherit}
+.desk .desk-pair {display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.desk .desk-pair label {min-width:0}
+.desk details,.desk .feedback {margin:20px 0;padding:16px;border:1px solid var(--line);background:#181c13}
+.desk .proof-photo {display:block;max-width:100%;width:auto;height:auto;max-height:460px;margin:20px auto;padding:10px;background:#f4f1df;box-sizing:border-box}
+.desk .proof-text {white-space:pre-wrap;font:19px/1.8 Georgia,serif}
+.desk :focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:600px){.desk .desk-pair {display:block}.studio .authbar {flex-wrap:wrap}}

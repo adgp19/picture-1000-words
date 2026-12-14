@@ -8,6 +8,7 @@ import { AdminProvider } from "@/contexts/AdminContext";
 import "./globals.css";
 import "./community.css";
 import "./dandelion.css";
+import "./writer.css";
 
 export const metadata = {
   icons: { icon: [{ url: "/dandelion-96.png", sizes: "96x96", type: "image/png" }] },

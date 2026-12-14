@@ -2,9 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import {
-  ENTRIES,
-} from "@/lib/stories";
+import { useCatalog } from "@/contexts/useCatalog";
 
 import {
   SORT_OPTIONS,
@@ -21,6 +19,7 @@ import StoryCard from "@/components/StoryCard";
 
 export default function Gallery({ counts }) {
 
+  const ENTRIES = useCatalog();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState("new");
@@ -78,7 +77,7 @@ export default function Gallery({ counts }) {
     return () => {
       active = false;
     };
-  }, [language]);
+  }, [language, ENTRIES]);
 
   // Apply search, category and sorting options.
 
@@ -88,6 +87,7 @@ export default function Gallery({ counts }) {
       : {};
 
   const visibleEntries = filterAndSortStories({
+    catalog: ENTRIES,
     query,
     category,
     sort,
@@ -250,7 +250,7 @@ export default function Gallery({ counts }) {
                 key={entry.file}
                 eager={index === 0}
                 entry={entry}
-                words={counts[entry.file]}
+                words={entry.words ?? counts[entry.file]}
                 stats={stats[entry.file]}
                 liked={likedStories.has(entry.file)}
                 statsLoading={statsLoading}
