@@ -25,6 +25,9 @@ export default function StoryReader({
 }) {
   const router = useRouter();
   const entry = ENTRIES[index];
+  const photo = photos[entry.image];
+  // Ashes to Ashes is the reference aspect ratio for the reader.
+  const photoScale = Math.sqrt((1170 / 1078) * (photo.width / photo.height));
 
   const translation =
     useStoryTranslation(entry);
@@ -125,7 +128,8 @@ export default function StoryReader({
       <figure>
         <Image
           id="pic"
-          src={photos[entry.image]}
+          src={photo}
+          style={{ "--photo-scale": photoScale }}
           sizes="(max-width: 680px) 88vw, 600px"
           loading="eager"
           fetchPriority="high"

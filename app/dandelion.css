@@ -185,8 +185,13 @@ main:has(#entry) {padding:26px 0 68px;max-width:none}
 #entry {width:min(88%,620px);margin-inline:auto;overflow-wrap:anywhere}
 #entry figure {max-width:600px;transform:none;margin:26px auto;background:none;border:none;box-shadow:none;padding:0}
 #entry #pic {
-  width:auto;height:auto;max-width:100%;max-height:clamp(410px,55vh,510px);
-  box-sizing:border-box;margin:auto;object-fit:contain;padding:clamp(9px,1vw,14px);
+  /* Match photo area across aspect ratios while keeping the full image visible. */
+  --mat:clamp(9px,1vw,14px);
+  --rim:calc(2 * (var(--mat) + 1px));
+  --target:calc(clamp(410px,55vh,510px) - var(--rim));
+  width:calc(var(--target) * var(--photo-scale) + var(--rim));
+  height:auto;max-width:100%;max-height:620px;
+  box-sizing:border-box;margin:auto;object-fit:contain;padding:var(--mat);
   background:#f4f1df;border:1px solid #cfcea7;border-radius:2px;
   outline:1px solid #989a70;outline-offset:-5px;box-shadow:0 12px 30px #06080480;
 }
@@ -239,9 +244,7 @@ main:has(#entry) {padding:26px 0 68px;max-width:none}
   .suggestion {position:static;width:min(100%,400px);margin:0 auto 16px}
   .collection-heading::before {display:none}
 }
-@media(max-width:760px) {
-  #entry #pic {max-height:clamp(340px,48vh,440px)}
-}
+
 @media(prefers-reduced-motion:reduce) {
   .gust {display:none}
   .blossom img {transition:none}
