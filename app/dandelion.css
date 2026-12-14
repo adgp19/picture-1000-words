@@ -132,25 +132,23 @@ footer {padding:23px 16px;border-top:1px solid #e5e6ce24;font:14px/1.8 var(--mon
 #gallery .rx-note {order:3;text-align:center;margin:5px 15px}
 #gallery .empty {font:italic 24px/1.4 Georgia,serif;margin:90px 15px;color:var(--ink)}
 
-.collection {position:relative;--gap:clamp(24px,3vw,60px)}
 .print-line {
-  display:flex;align-items:flex-start;gap:var(--gap);position:relative;
-  overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
-  padding:38px var(--edge) 56px;
-  scroll-padding-inline:var(--edge);scroll-behavior:smooth;
+  --gap:clamp(24px,3vw,60px);
+  display:grid;grid-template-columns:repeat(3,clamp(295px,26vw,430px));
+  justify-content:center;align-items:start;gap:var(--gap);
+  padding:40px 0;
 }
-.print-line::-webkit-scrollbar {display:none}
-
+.print-line:has(> :only-child) {grid-template-columns:clamp(295px,26vw,430px)}
 .print-line .card {
   position:relative;flex:none;width:clamp(295px,26vw,430px);text-align:start;
   --muted:#53593f;--ink:#222619;--card:#f4f1df;
   color:var(--ink);background:linear-gradient(130deg,#fbfaf0,#ebe7d1);
   padding:16px 16px 21px;border:1px solid #edead3;border-radius:3px;
-  outline:1px solid #aba881;outline-offset:-8px;overflow:hidden;transform:none;
+  outline:1px solid #aba881;outline-offset:-8px;overflow:visible;transform:none;
   box-shadow:0 16px 30px #080a0599;line-height:1.35;transition:transform .3s;
 }
 .print-line .card:hover,.print-line .card:focus-visible {
-  transform:translateY(-7px);background:#fffef3;color:var(--ink)
+  box-shadow:0 12px 36px #a7ac592e;background:#fffef3;color:var(--ink)
 }
 .print-line .card:focus-visible {outline:3px solid var(--accent);outline-offset:4px}
 .print-line .card:only-child {margin:auto}
@@ -168,17 +166,9 @@ footer {padding:23px 16px;border-top:1px solid #e5e6ce24;font:14px/1.8 var(--mon
 .print-line .card b {font-size:clamp(21px,1.7vw,28px);margin-top:7px}
 .print-line .card em {font:italic 16px/1.5 Georgia,serif}
 .print-line .card .cstats {font:13px/1.4 var(--mono);color:var(--muted);margin-top:13px;padding-top:10px;border-top:1px solid #bdbb99}
-.transport {display:flex;align-items:center;justify-content:center;gap:22px}
-.transport button {color:var(--ink);border:1px solid #c9d187;background:#1a1f13;border-radius:50%;width:48px;height:48px;padding:0;font:25px/1 Arial,sans-serif}
-.transport:dir(rtl) button {transform:scaleX(-1)}
-.frames {width:min(33vw,380px);display:flex;gap:4px}
-.frames span {flex:1;background:#65694b;height:4px;border-radius:5px}
-.frames .lit {background:#d0dc79}
-@media(min-width:1050px) {
-  .transport button {position:absolute;top:40%;z-index:3;box-shadow:0 4px 20px #0006}
-  .transport button:first-child {inset-inline-start:1%}
-  .transport button:last-child {inset-inline-end:1%}
-  .transport button:disabled {opacity:.6}
+@media(min-width:761px) and (max-width:1000px) {
+  .print-line,.print-line:has(> :only-child) {grid-template-columns:repeat(2,40vw)}
+  .print-line .card:only-child {grid-column:1/-1}
 }
 /* Bound the reader to the actual entry, even with cached routes in the DOM. */
 main:has(#entry) {padding:26px 0 68px;max-width:none}
@@ -222,11 +212,7 @@ main:has(#entry) {padding:26px 0 68px;max-width:none}
   #gallery .gallery-clear {grid-column:1/-1;justify-self:center}
   #gallery .gallery-clear:disabled {display:none}
   .print-line .card {width:min(74vw,360px)}
-  .print-line {padding-bottom:38px;scroll-snap-type:x proximity}
-  .print-line .card {scroll-snap-align:start}
-  .collection {--gap:30px}
-  .transport {gap:14px}
-  .frames {width:47vw;gap:3px}
+  .print-line,.print-line:has(> :only-child) {grid-template-columns:min(74vw,360px);padding:32px 0;row-gap:34px}
 }
 @media(prefers-reduced-motion:reduce) {
   .print-line {scroll-behavior:auto}

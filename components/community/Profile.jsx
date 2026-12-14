@@ -1,5 +1,7 @@
 "use client";
 
+import { censor } from "@/lib/community-filter.mjs";
+
 import { useEffect, useState } from "react";
 
 import { useAuth } from "@/contexts/AuthContext";
@@ -159,7 +161,7 @@ function ProfileContent({ user, supabase }) {
         if (error) throw error;
 
         setName(
-          profile.data?.display_name ?? ""
+          censor(profile.data?.display_name ?? "")
         );
 
         setLikes(liked.data ?? []);
@@ -190,7 +192,7 @@ function ProfileContent({ user, supabase }) {
   async function saveName(event) {
     event.preventDefault();
 
-    const value = name.trim();
+    const value = censor(name.trim());
 
     if (
       value.length < 2 ||
@@ -213,7 +215,7 @@ function ProfileContent({ user, supabase }) {
 
       if (error) throw error;
 
-      setName(data.display_name);
+      setName(censor(data.display_name));
       setStatus("profile.nameUpdated");
     } catch (error) {
       console.error(

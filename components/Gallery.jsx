@@ -244,11 +244,7 @@ export default function Gallery({ counts }) {
         )}
 
         {visibleEntries.length ? (
-          <PrintLine
-            key={JSON.stringify([query, category, sort, language, visibleEntries.map(e => e.file)])}
-            direction={direction}
-            count={visibleEntries.length}
-          >
+          <PrintLine direction={direction}>
             {visibleEntries.map((entry, index) => (
               <StoryCard
                 key={entry.file}
