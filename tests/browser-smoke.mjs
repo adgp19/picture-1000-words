@@ -188,6 +188,12 @@ try {
   assert.equal(await page.locator(".moderation-panel").count(), 0);
   await visit("/profile");
   await page.getByText("Sign in to see your liked stories and manage your profile.").waitFor();
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const profile = await page.locator("#profile").boundingBox();
+    assert.ok(profile && profile.width <= 620 && profile.x >= 16, "Profile must retain readable margins");
+    assert.ok(Math.abs(profile.x * 2 + profile.width - width) < 2, "Profile must stay centered");
+  }
   await visit("/#entry-1");
   await page.waitForURL(base + "/stories/the-lights");
   await visit("/privacy.html");
