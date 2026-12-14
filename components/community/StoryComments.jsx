@@ -1,6 +1,6 @@
 "use client";
 
-import { censor } from "@/lib/community-filter.mjs";
+import { censor, hasLink } from "@/lib/community-filter.mjs";
 
 import {
   useEffect,
@@ -193,6 +193,11 @@ function CommentContent({ slug, user, supabase }) {
       return;
     }
 
+    if (hasLink(body)) {
+      setError("common.noLinks");
+      return;
+    }
+
     if (body.length > 2000) {
       setError("comments.tooLong");
       return;
@@ -230,7 +235,7 @@ function CommentContent({ slug, user, supabase }) {
         error.message
       );
 
-      setError("comments.postError");
+      setError(error.message === "community_links_not_allowed" ? "common.noLinks" : "comments.postError");
     } finally {
       setBusy(false);
     }
