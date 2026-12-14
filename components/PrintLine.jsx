@@ -45,7 +45,7 @@ export default function PrintLine({ children, direction, count }) {
     const el = line.current;
     const step = el.firstElementChild.offsetWidth + parseFloat(getComputedStyle(el).columnGap);
     const left = Math.abs(el.scrollLeft);
-    // Snap positions include each print's rotation, so allow a small offset.
+    // Account for fractional snap offsets.
     const target = Math.round(left / step) + delta;
     el.scrollTo({ left: (rtl ? -1 : 1) * step * target });
   }
@@ -61,7 +61,7 @@ export default function PrintLine({ children, direction, count }) {
   }
 
   return (
-    <div className="dryer">
+    <div className="collection">
       <div className="print-line" id="prints" ref={line} onKeyDown={navigate}>
         {children}
       </div>

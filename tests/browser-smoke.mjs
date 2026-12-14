@@ -46,6 +46,19 @@ try {
   await page.keyboard.press("Enter");
   assert.equal(await page.evaluate(() => document.activeElement?.id), "main-content");
   assert.equal(await page.locator("#nav-home").getAttribute("aria-current"), "page");
+  assert.equal(await page.locator("#prints").count(), 0, "No gallery on About");
+  const iconPaths = await page.locator('link[rel="icon"]').evaluateAll(nodes =>
+    nodes.map(node => new URL(node.href).pathname));
+  assert.ok(iconPaths.includes("/favicon.ico") || iconPaths.includes("/dandelion-96.png"));
+  for (const icon of iconPaths) assert.equal((await context.request.get(base + icon)).status(), 200);
+  const bloom = page.locator(".blossom");
+  await bloom.focus();
+  await page.keyboard.press("Enter");
+  const suggestion = page.locator(".suggestion a");
+  const firstPick = await suggestion.getAttribute("href");
+  assert.ok(slugs.some(slug => firstPick === "/stories/" + slug));
+  await bloom.click();
+  assert.notEqual(await suggestion.getAttribute("href"), firstPick);
   await page.locator("#nav-gallery").click();
   await page.waitForURL(base + "/gallery");
   assert.equal(await page.locator("#nav-gallery").getAttribute("aria-current"), "page");
@@ -140,6 +153,8 @@ try {
     assert.ok((await page.locator("#story").innerText()).length > 100, slug);
     assert.ok(await page.locator("#pic").evaluate(img => img.complete && img.naturalWidth > 0).catch(() => false) || await page.locator("#pic").evaluate(img => img.decode().then(() => true)), slug);
     assert.ok(await page.locator("#pic").evaluate(img => new URL(img.currentSrc).pathname === "/_next/image" && img.width > 0 && img.height > 0), slug);
+    assert.ok(await page.locator("#pic").evaluate(img => img.width <= 440 && img.height <= 300));
+    assert.ok(await page.locator("#story").evaluate(story => story.offsetWidth <= 620));
     const year = ENTRIES.find(entry => entry.file === slug).credit?.year;
     if (year) {
       assert.ok((await page.locator("#cap").innerText()).trim().endsWith("(" + year + ")"), slug + ": credit year must not contain grouping separators");

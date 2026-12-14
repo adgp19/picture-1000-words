@@ -19,7 +19,7 @@ import { useGalleryStats } from "@/contexts/useGalleryStats";
 import PrintLine from "./PrintLine";
 import StoryCard from "@/components/StoryCard";
 
-export default function Gallery({ counts, landing = false }) {
+export default function Gallery({ counts }) {
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
@@ -109,8 +109,8 @@ export default function Gallery({ counts, landing = false }) {
 
   return (
     <section id="gallery" aria-labelledby="gallery-title">
-      <div className="darkroom-heading">
-        <h2 id="gallery-title">{landing ? "The Darkroom" : "Gallery"}</h2>
+      <div className="collection-heading">
+        <h2 id="gallery-title">Gallery</h2>
         <p>One picture. One thousand words. One story.</p>
       </div>
 
