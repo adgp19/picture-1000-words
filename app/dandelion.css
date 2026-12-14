@@ -250,3 +250,12 @@ main:has(#entry) {padding:26px 0 68px;max-width:none}
   .blossom img {transition:none}
   .blossom:is(:hover,:focus-visible) img {transform:none}
 }
+
+/* Keep the profile column bounded even when a cached gallery widens main. */
+#main-content #profile {
+  box-sizing:border-box;
+  width:min(100%,88vw,620px);
+  margin-inline:auto;
+  overflow-wrap:anywhere;
+}
+#main-content:has(#gallery, #home) #profile {padding-block:32px 64px}
