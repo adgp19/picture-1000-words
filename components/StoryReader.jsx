@@ -123,14 +123,16 @@ export default function StoryReader({
       </button>
 
       <figure>
-        <Image
-          id="pic"
-          src={photos[entry.image]}
-          sizes="(max-width: 680px) 88vw, 600px"
-          loading="eager"
-          fetchPriority="high"
-          alt={entry.alt || entry.title}
-        />
+        <div className="wood-frame">
+          <Image
+            id="pic"
+            src={photos[entry.image]}
+            sizes="(max-width: 680px) 88vw, 600px"
+            loading="eager"
+            fetchPriority="high"
+            alt={entry.alt || entry.title}
+          />
+        </div>
 
         <figcaption
           id="cap"
