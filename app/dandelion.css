@@ -145,7 +145,7 @@ footer {padding:23px 16px;border-top:1px solid #e5e6ce24;font:14px/1.8 var(--mon
   position:relative;flex:none;width:clamp(295px,26vw,430px);text-align:start;
   --muted:#53593f;--ink:#222619;--card:#f4f1df;
   color:var(--ink);background:linear-gradient(130deg,#fbfaf0,#ebe7d1);
-  padding:16px 16px 27px;border:1px solid #edead3;border-radius:3px;
+  padding:16px 16px 21px;border:1px solid #edead3;border-radius:3px;
   outline:1px solid #aba881;outline-offset:-8px;overflow:hidden;transform:none;
   box-shadow:0 16px 30px #080a0599;line-height:1.35;transition:transform .3s;
 }
@@ -155,29 +155,15 @@ footer {padding:23px 16px;border-top:1px solid #e5e6ce24;font:14px/1.8 var(--mon
 .print-line .card:focus-visible {outline:3px solid var(--accent);outline-offset:4px}
 .print-line .card:only-child {margin:auto}
 .print-line .card-photo {aspect-ratio:1.32;outline:1px solid #53593f}
-.print-line .card,.wood-frame {--wrap:36px;--overhang:14px;isolation:isolate;overflow:visible}
-.wood-frame {
-  position:relative;width:fit-content;max-width:100%;margin:auto;
-  --wrap:clamp(31px,3.1vw,44px);--overhang:calc(var(--wrap) * .45);
+.print-line .card-photo::after {
+  content:"";position:absolute;inset:-2px;pointer-events:none;
+  background:linear-gradient(135deg,#3c4229 49%,transparent 51%) top left,
+    linear-gradient(-135deg,#3c4229 49%,transparent 51%) top right,
+    linear-gradient(45deg,#3c4229 49%,transparent 51%) bottom left,
+    linear-gradient(-45deg,#3c4229 49%,transparent 51%) bottom right;
+  background-size:19px 19px;background-repeat:no-repeat;
 }
-:is(.print-line .card,.wood-frame)::before,
-:is(.print-line .card,.wood-frame)::after {
-  content:"";position:absolute;pointer-events:none;z-index:2;
-  inset:calc(-1 * var(--overhang));border:var(--wrap) solid transparent;
-  border-image:url("/ivy-frame.svg") 60 round;
-  filter:drop-shadow(1px 2px 1px #201a0a66);
-  transition:inset .52s ease,border-width .52s ease,opacity .28s ease .12s;
-}
-:is(.print-line .card,.wood-frame)::before {
-  border-width:var(--overhang);border-image-source:url("/ivy.svg");border-image-width:var(--wrap);
-  mask:linear-gradient(black 0 0) padding-box,linear-gradient(black 0 0);
-  mask-composite:exclude;
-}
-.print-line .card:is(:hover,:focus-visible)::before,
-.print-line .card:is(:hover,:focus-visible)::after {
-  inset:-5px;border-width:0;opacity:0;transition-delay:0s;
-}
-.print-line .card :is(small,b,em,.cstats) {margin-inline:17px;overflow-wrap:anywhere}
+.print-line .card :is(small,b,em,.cstats) {margin-inline:6px;overflow-wrap:anywhere}
 .print-line .card small {color:#565c36;margin-top:18px;font:12px/1.4 var(--mono);letter-spacing:.025em}
 .print-line .card b {font-size:clamp(21px,1.7vw,28px);margin-top:7px}
 .print-line .card em {font:italic 16px/1.5 Georgia,serif}
@@ -200,11 +186,11 @@ main:has(#entry) {padding:26px 0 68px;max-width:none}
 #entry figure {max-width:600px;transform:none;margin:26px auto;background:none;border:none;box-shadow:none;padding:0}
 #entry #pic {
   width:auto;height:auto;max-width:100%;max-height:clamp(410px,55vh,510px);
-  box-sizing:border-box;margin:auto;object-fit:contain;padding:3px;
-  background:#f4f1df;border:calc(var(--wrap) - var(--overhang)) solid #f4f1df;border-radius:2px;
-  outline:1px solid #989a70;outline-offset:0;box-shadow:0 12px 30px #06080480;
+  box-sizing:border-box;margin:auto;object-fit:contain;padding:clamp(9px,1vw,14px);
+  background:#f4f1df;border:1px solid #cfcea7;border-radius:2px;
+  outline:1px solid #989a70;outline-offset:-5px;box-shadow:0 12px 30px #06080480;
 }
-#entry figcaption {margin-top:24px;color:var(--muted);font:13px/1.5 var(--mono)}
+#entry figcaption {margin-top:10px;color:var(--muted);font:13px/1.5 var(--mono)}
 #entry .meta {margin-top:24px;font-family:var(--mono)}
 #entry #title {font-size:clamp(30px,3.4vw,48px);line-height:1.15;margin-bottom:18px}
 #entry .story {max-width:60ch;font:clamp(18px,1.5vw,20px)/1.78 Georgia,serif;margin-inline:auto}
@@ -239,7 +225,7 @@ main:has(#entry) {padding:26px 0 68px;max-width:none}
 }
 @media(prefers-reduced-motion:reduce) {
   .print-line {scroll-behavior:auto}
-  .print-line .card,.print-line .card::before,.print-line .card::after {transition:none}
+  .print-line .card {transition:none}
 }
 
 @media(max-width:900px) {
