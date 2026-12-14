@@ -223,6 +223,10 @@ try {
     await touch.route("**/*", route => new URL(route.request().url()).origin === base
       ? route.continue() : route.abort());
     const phone = await touch.newPage();
+    await phone.goto(base + "/");
+    await phone.locator("#lang").waitFor();
+    await phone.locator(".blossom").tap();
+    await phone.locator(".suggestion a").waitFor({timeout: 5000});
     await phone.goto(base + "/gallery");
     const forward = phone.locator(".transport button").last();
     const back = phone.locator(".transport button").first();

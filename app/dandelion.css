@@ -55,7 +55,8 @@ body:has(#home) {
 }
 .invitation .cta-button:hover {background:#ffd3df}
 .invitation .cta-button:focus-visible {outline-color:white}
-.blossom,.blossom:hover:not(:disabled) {
+.blossom:hover:not(:disabled) {background:none;color:white}
+.blossom {
   grid-column:2;grid-row:1/3;position:relative;cursor:pointer;display:block;border:none;background:none;
   color:white;container-type:inline-size;width:100%;padding:0;isolation:auto;
 }
@@ -64,7 +65,9 @@ body:has(#home) {
   mask-image:linear-gradient(black 79%,transparent 100%);
   transition:transform .8s ease;transform-origin:31% 95%;
 }
-.blossom:is(:hover,:focus-visible) img {transform:rotate(2deg)}
+@media(hover:hover) {
+  .blossom:is(:hover,:focus-visible) img {transform:rotate(2deg)}
+}
 .whisper {
   position:absolute;bottom:25%;left:41%;max-width:55%;font:italic clamp(15px,1.25vw,22px)/1.4 Georgia,serif;
   letter-spacing:0;color:#ffe9ed;text-align:start;border-bottom:1px dashed #f6b2c5;padding-bottom:4px;
