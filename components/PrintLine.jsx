@@ -45,8 +45,8 @@ export default function PrintLine({ children, direction, count }) {
     const el = line.current;
     const step = el.firstElementChild.offsetWidth + parseFloat(getComputedStyle(el).columnGap);
     const left = Math.abs(el.scrollLeft);
-    const start = delta > 0 ? Math.floor((left + 2) / step) : Math.ceil((left - 2) / step);
-    const target = start + delta;
+    // Snap positions include each print's rotation, so allow a small offset.
+    const target = Math.round(left / step) + delta;
     el.scrollTo({ left: (rtl ? -1 : 1) * step * target });
   }
 

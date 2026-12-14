@@ -200,6 +200,30 @@ try {
     await page.locator("#rx-actions button.react").waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Story overflow at " + width);
   }
+  // Tilted photos can snap a few pixels short of their nominal positions.
+  const touch = await browser.newContext({
+    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce",
+  });
+  try {
+    await touch.route("**/*", route => new URL(route.request().url()).origin === base
+      ? route.continue() : route.abort());
+    const phone = await touch.newPage();
+    await phone.goto(base + "/gallery");
+    const forward = phone.locator(".transport button").last();
+    const back = phone.locator(".transport button").first();
+    for (const [button, sign] of [[forward, 1], [back, -1]]) {
+      for (let n = 1; n < ENTRIES.length; n++) {
+        const from = await phone.locator("#prints").evaluate(el => el.scrollLeft);
+        await button.tap();
+        await phone.waitForFunction(({ from, sign }) =>
+          (document.querySelector("#prints").scrollLeft - from) * sign > 80,
+          { from, sign }, { timeout: 3000 });
+      }
+    }
+    await phone.waitForFunction(() => document.querySelector("#prints").scrollLeft < 2);
+  } finally {
+    await touch.close();
+  }
   // Prevent regressions against the verified zero-violation baseline.
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const path of ["/", "/gallery", "/stories/the-lights", "/privacy", "/terms", "/profile", "/admin"]) {
