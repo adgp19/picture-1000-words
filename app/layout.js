@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import PublicAnalytics from "@/components/PublicAnalytics";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -43,6 +44,7 @@ export default function RootLayout({ children }) {
             </LanguageProvider>
           </AdminProvider>
         </AuthProvider>
+        <Suspense fallback={null}><PublicAnalytics /></Suspense>
       </body>
     </html>
   );

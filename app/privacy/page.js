@@ -7,12 +7,13 @@ export default function LegalPage() {
   return (
     <section className="legal-page">
       <h1>Privacy Policy</h1>
-<p className="updated">Last updated: December 13, 2026</p>
+<p className="updated">Last updated: December 14, 2026</p>
 
 <p>This policy explains what information <strong>A Picture Is Worth 1000 Words</strong> (“the site”, “we”) collects when you visit <a href="https://www.pictureonethousandwords.com">pictureonethousandwords.com</a> or create an account, how we use it, and the choices you have. The site is run by an individual, who can be reached at <a href="mailto:support@pictureonethousandwords.com">support@pictureonethousandwords.com</a>.</p>
 
 <h2>1. What you can do without an account</h2>
-<p>You can read every story without signing in. We do not run advertising or analytics tools on the site.</p>
+<p>You can read every story without signing in. We do not run advertising.</p>
+<p>We use <a href="https://vercel.com/docs/analytics/privacy-policy">Vercel Web Analytics</a> to understand traffic to public pages, including which stories people visit. Vercel provides aggregate statistics such as page views, referring sites, approximate location and device type without using analytics cookies. We exclude the profile, writer, admin and sign-in pages and do not send account details, drafts, comments or search terms as analytics events.</p>
 
 <h2>2. Information we collect if you create an account</h2>
 <ul>
