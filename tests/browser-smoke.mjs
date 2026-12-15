@@ -21,6 +21,14 @@ for (const text of ["@Reader", "Dr. Smith", "3.14", "Nice. Thanks!", "Wait... wh
   assert.ok(!hasLink(text), text);
 }
 
+import { publicationCatalog } from "../lib/publications.js";
+
+const urls = publicationCatalog(["House Of God", "House of God!", "The Bison", "Café’s End", "Story 12"].map(
+  (title, i) => ({ fields: { title, translatedTitle: "Otro" }, number: 12+i, file: "story-"+(12+i) })
+).reverse());
+assert.deepEqual(urls.map(x => x.slug), ["house-of-god", "house-of-god-2", "the-bison-2", "cafes-end", "story-12-story"]);
+assert.equal(urls[0].file, "story-12");
+
 const slugs = ENTRIES.map(entry => entry.file);
 const legacySlugs = ["the-lights","now-boarding","sunset-by-the-sea","room-537","weeping-angel","the-arrival","ashes-to-ashes","black-chariot","can-you-see-the-light","the-bison","nothing-but-the-truth"];
 assert.deepEqual(slugs.slice(0, legacySlugs.length), legacySlugs, "Preserve historical story numbering");

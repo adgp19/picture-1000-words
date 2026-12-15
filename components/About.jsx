@@ -41,7 +41,7 @@ export default function About() {
           <span className="whisper">{story ? "Scatter again" : "Tap the dandelion for a story"}</span>
         </button>
         <div className="suggestion" aria-live="polite">
-          {story && <Link href={`/stories/${story.file}`} key={story.file}>
+          {story && <Link href={`/stories/${story.slug ?? story.file}`} key={story.file}>
             <Image src={imagePath(story)} alt="" width={64} height={68} />
             <span><small>Read a story</small><strong dir="auto">{story.title}</strong></span>
             <span aria-hidden="true">→</span>

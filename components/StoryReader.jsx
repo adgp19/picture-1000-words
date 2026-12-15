@@ -313,7 +313,7 @@ export default function StoryReader({
             if (index > 0) {
               navigateTo(
                 router,
-                `/stories/${ENTRIES[index - 1].file}`,
+                `/stories/${ENTRIES[index - 1].slug ?? ENTRIES[index - 1].file}`,
                 language
               );
             }
@@ -330,7 +330,7 @@ export default function StoryReader({
             if (index < ENTRIES.length - 1) {
               navigateTo(
                 router,
-                `/stories/${ENTRIES[index + 1].file}`,
+                `/stories/${ENTRIES[index + 1].slug ?? ENTRIES[index + 1].file}`,
                 language
               );
             }

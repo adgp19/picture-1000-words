@@ -9,6 +9,6 @@ export default async function sitemap() {
   const stories = await published("", "list").catch(() => []);
   return [
     ...["/", "/gallery", "/privacy", "/terms"].map(path => ({ url: origin + path })),
-    ...[...ENTRIES,...stories].map(entry => ({ url: origin + "/stories/" + entry.file })),
+    ...[...ENTRIES,...stories].map(entry => ({ url: origin + "/stories/" + (entry.slug ?? entry.file) })),
   ];
 }

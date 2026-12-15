@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAdmin } from "@/contexts/AdminContext";
+import { useCatalog } from "@/contexts/useCatalog";
 import { wordCount } from "@/lib/stories";
 
 const blank = {
@@ -106,6 +107,7 @@ export function WriterDesk() {
 }
 
 function Manuscripts() {
+  const catalog = useCatalog();
   const { lists, busy, run, request, notify, refresh, status } = useDesk(false);
   const [doc, select] = useState(null);
   const [preview, show] = useState(false);
@@ -167,7 +169,7 @@ function Manuscripts() {
       </div>
       {doc.feedback && <p className="feedback">Editor’s note · {doc.feedback}</p>}
       {locked && <h2>{labels[doc.state]}</h2>}
-      {doc.slug && <Link href={"/stories/"+doc.slug}>Read published story →</Link>}
+      {doc.slug && <Link href={"/stories/"+(catalog.find(entry=>entry.file===doc.slug)?.slug ?? doc.slug)}>Read published story →</Link>}
       {locked || preview ? <Proof item={item} /> : <fieldset disabled={busy}>
         {field("title","Story title")}
         <div className="desk-pair">
@@ -221,7 +223,7 @@ export function EditorialDesk() {
       const result=await request(action,{id:doc.id, revision:doc.revision, feedback});
       if (result.slug) window.dispatchEvent(new Event("publication"));
       select(null);note("");refresh();
-      notify(result.slug ? "Published at /stories/"+result.slug : "Returned to the writer.");
+      notify(result.slug ? "Published. View the story in the gallery." : "Returned to the writer.");
     });
   }
   return <section className="desk" dir="ltr" lang="en" translate="no">

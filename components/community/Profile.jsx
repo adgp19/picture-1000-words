@@ -97,7 +97,7 @@ function ProfileStoryLink({ entry }) {
     useStoryTranslation(entry);
 
   return (
-    <SiteLink href={`/stories/${entry.file}`}>
+    <SiteLink href={`/stories/${entry.slug ?? entry.file}`}>
       <bdi>
         {translation?.title ?? entry.title}
       </bdi>

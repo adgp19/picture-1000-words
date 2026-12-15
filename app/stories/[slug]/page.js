@@ -1,6 +1,6 @@
 import { published } from "@/lib/publications.server";
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import {
   ENTRIES,
   getStory,
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }) {
   return {
     title: `${entry.title} | A Picture Is Worth 1000 Words`,
     description: `${entry.title}, a story by ${entry.author}.`,
-    alternates: { canonical: `/stories/${entry.file}` },
+    alternates: { canonical: `/stories/${entry.slug ?? entry.file}` },
     twitter: { card: "summary_large_image", title: entry.title, description: `A story by ${entry.author}.`, images: [`/${entry.image}`] },
     authors: [{ name: entry.author }],
     openGraph: {
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }) {
       images: [`/${entry.image}`],
       type: "article",
       siteName: "A Picture Is Worth 1000 Words",
-      url: `/stories/${entry.file}`,
+      url: `/stories/${entry.slug ?? entry.file}`,
     },
   };
 }
@@ -59,6 +59,8 @@ async function StoryContent({ params }) {
     notFound();
   }
 
+  if (entry.slug && slug !== entry.slug) permanentRedirect(`/stories/${entry.slug}`);
+
   const index = getStoryNumber(entry) - 1;
   const story = entry.body ?? await loadStoryText(entry);
 
@@ -69,7 +71,7 @@ async function StoryContent({ params }) {
       "@type": "CreativeWork",
       name: entry.title,
       author: { "@type": "Person", name: entry.author },
-      url: "https://www.pictureonethousandwords.com/stories/" + entry.file,
+      url: "https://www.pictureonethousandwords.com/stories/" + (entry.slug ?? entry.file),
       image: "https://www.pictureonethousandwords.com/" + entry.image,
       genre: entry.category,
       inLanguage: "en",

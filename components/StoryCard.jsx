@@ -46,7 +46,7 @@ export default function StoryCard({
 
   return (
     <SiteLink
-      href={`/stories/${entry.file}`}
+      href={`/stories/${entry.slug ?? entry.file}`}
       prefetch={false}
       className="card notranslate"
       translate="no"

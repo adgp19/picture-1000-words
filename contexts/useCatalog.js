@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { ENTRIES } from "@/lib/stories";
-import { publication } from "@/lib/publications";
+import { publicationCatalog } from "@/lib/publications";
 
 export function useCatalog() {
   const [catalog, setCatalog] = useState(ENTRIES);
@@ -11,7 +11,7 @@ export function useCatalog() {
     let active = true;
     async function refresh() {
       const { data } = await supabase.rpc("published_stories");
-      if (active && Array.isArray(data)) setCatalog([...ENTRIES, ...data.map(publication)]);
+      if (active && Array.isArray(data)) setCatalog([...ENTRIES, ...publicationCatalog(data)]);
     }
     refresh();
     window.addEventListener("focus", refresh);

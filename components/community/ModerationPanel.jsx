@@ -11,14 +11,13 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useAdmin } from "@/contexts/AdminContext";
 import { useTranslation } from "@/contexts/useTranslation";
 import { loadModerationData } from "@/lib/moderation";
-import { getStory } from "@/lib/stories";
+import { useCatalog } from "@/contexts/useCatalog";
 import SiteLink from "@/components/SiteLink";
 
-function storyTitle(slug) {
-  return getStory(slug)?.title ?? slug;
-}
-
 export default function ModerationPanel() {
+  const catalog = useCatalog();
+  const findStory = id => catalog.find(entry => entry.file === id);
+  const storyTitle = id => findStory(id)?.title ?? id;
   const { supabase } = useAuth();
 
   const {
@@ -447,7 +446,7 @@ export default function ModerationPanel() {
               <div className="admin-actions">
 
                 <SiteLink
-                  href={`/stories/${comment.story}`}
+                  href={`/stories/${findStory(comment.story)?.slug ?? comment.story}`}
                   className="admin-link"
                 >
                   {t("admin.viewStory")}
@@ -543,7 +542,7 @@ export default function ModerationPanel() {
               </p>
 
               <SiteLink
-                href={`/stories/${item.story}`}
+                href={`/stories/${findStory(item.story)?.slug ?? item.story}`}
               >
                 {t("admin.viewStory")}
               </SiteLink>
