@@ -1,3 +1,5 @@
+import sharp from "sharp";
+import { fileURLToPath } from "node:url";
 import { writeFileSync, readFileSync } from "node:fs";
 import { ENTRIES } from "../lib/stories.js";
 
@@ -8,7 +10,10 @@ for (const [index, image] of images.entries()) {
 }
 lines.push("", "export const photos = {");
 for (const [index, image] of images.entries()) {
-  lines.push("  " + JSON.stringify(image) + ": photo" + index + ",");
+  // Browsers apply EXIF rotation before fitting the photograph into the frame.
+  const file = fileURLToPath(new URL("../public/" + image, import.meta.url));
+  const { width, height } = (await sharp(file).metadata()).autoOrient;
+  lines.push(`  ${JSON.stringify(image)}: { ...photo${index}, width: ${width}, height: ${height} },`);
 }
 lines.push("};", "");
 const target = new URL("../lib/story-images.generated.js", import.meta.url);

@@ -174,6 +174,12 @@ try {
     assert.ok(await page.locator("#pic").evaluate(img => img.complete && img.naturalWidth > 0).catch(() => false) || await page.locator("#pic").evaluate(img => img.decode().then(() => true)), slug);
     assert.ok(await page.locator("#pic").evaluate(img => new URL(img.currentSrc).pathname === "/_next/image" && img.width > 0 && img.height > 0), slug);
     assert.ok(await page.locator("#pic").evaluate(img => img.offsetWidth <= 600 && img.offsetHeight <= 620 && img.offsetWidth * img.offsetHeight >= 195000 && parseFloat(getComputedStyle(img).borderTopWidth) > 0));
+    assert.ok(await page.locator("#pic").evaluate(img => {
+      const style = getComputedStyle(img);
+      const width = img.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const height = img.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      return Math.abs(width - height * img.naturalWidth / img.naturalHeight) < 3;
+    }), "Frame must fit the displayed photograph for " + slug);
     assert.ok(await page.locator("#story").evaluate(story => story.offsetWidth <= 620));
     const year = ENTRIES.find(entry => entry.file === slug).credit?.year;
     if (year) {
