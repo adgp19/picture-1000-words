@@ -19,6 +19,17 @@ const labels = { draft:"Draft", pending:"In review", returned:"Changes requested
 
 async function call(client, action, args = {}) {
   const { data, error } = await client.rpc("writer_workspace", {action,args});
+  if (!error && action === "get" && data?.content?.photo?.startsWith("photos/")) {
+    const file = await client.storage.from("story-photos").download(data.content.photo);
+    if (file.error) throw Error("Could not open this photograph. Please reopen the story.");
+    // Keep the existing draft editor and save validation working with JPEG data.
+    data.content.photo = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(",")[1]);
+      reader.onerror = () => reject(Error("Could not read this photograph."));
+      reader.readAsDataURL(file.data);
+    });
+  }
   if (!error) return data;
   if (error.code === "42501") throw Error("Access has changed. Refresh this page.");
   if (error.message === "writer_revoked") throw Error("This writer no longer has access. Return the story instead.");
