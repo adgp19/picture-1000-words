@@ -272,7 +272,10 @@ try {
     await phone.locator(".blossom").tap();
     await phone.locator(".suggestion a").waitFor({timeout: 5000});
     await phone.goto(base + "/gallery");
-    const last = phone.locator("#prints a.card").last();
+    await phone.waitForFunction(count => !document.querySelector('div[hidden][id^="S:"]') &&
+      document.querySelectorAll("#prints a.card").length === count, ENTRIES.length);
+    const last = phone.locator("#prints a.card:visible").last();
+    await last.waitFor({state:"visible"});
     await last.scrollIntoViewIfNeeded();
     assert.ok(await phone.evaluate(() => scrollY > 0));
     await last.tap();
