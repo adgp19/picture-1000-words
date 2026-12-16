@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ENTRIES } from "@/lib/stories";
+import { legacySlugs } from "@/lib/stories";
 
 export default function LegacyRedirect() {
   const router = useRouter();
@@ -30,10 +30,10 @@ export default function LegacyRedirect() {
 
       if (match) {
         const index = Number(match[1]) - 1;
-        const entry = ENTRIES[index];
+        const entry = legacySlugs[index];
 
         if (entry) {
-          router.replace(`/stories/${entry.file}`);
+          router.replace(`/stories/${entry}`);
         }
       }
     }

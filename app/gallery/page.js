@@ -1,4 +1,6 @@
-import { loadStoryCounts } from "@/lib/stories.server";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { published } from "@/lib/publications.server";
 import Gallery from "@/components/Gallery";
 
 export const metadata = {
@@ -8,7 +10,11 @@ export const metadata = {
     "Explore our collection of fiction and nonfiction stories inspired by photographs.",
 };
 
-export default async function GalleryPage() {
-  const counts = await loadStoryCounts();
-  return <Gallery counts={counts} />;
+export default function GalleryPage() {
+  return <Suspense fallback={<p>Loading gallery…</p>}><Library /></Suspense>;
+}
+
+async function Library() {
+  await connection();
+  return <Gallery initial={await published("", "list")} />;
 }

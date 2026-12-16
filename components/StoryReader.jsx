@@ -2,9 +2,6 @@
 
 import Image from "next/image";
 import { useCatalog } from "@/contexts/useCatalog";
-import { photos } from "@/lib/story-images.generated";
-
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { useTranslation } from "@/contexts/useTranslation";
@@ -15,21 +12,19 @@ import StoryReactions from "@/components/community/StoryReactions";
 
 import {
 
-  storyPath,
   wordCount,
 } from "@/lib/stories";
 
 
 export default function StoryReader({
-  index: position,
   publication,
   initialStory = null,
 }) {
   const router = useRouter();
   const ENTRIES = useCatalog();
-  const index = publication ? ENTRIES.findIndex(e => e.file === publication.file) : position;
-  const entry = publication ?? ENTRIES[index];
-  const photo = publication ? {src: "/" + entry.image, width: entry.width, height: entry.height} : photos[entry.image];
+  const index = ENTRIES.findIndex(e => e.file === publication.file);
+  const entry = publication;
+  const photo = {src: "/" + entry.image, width: entry.width, height: entry.height};
   // Ashes to Ashes is the reference aspect ratio for the reader.
   const photoScale = Math.sqrt((1170 / 1078) * (photo.width / photo.height));
 
@@ -45,12 +40,7 @@ export default function StoryReader({
   const hasHumanTranslation =
     Boolean(entry.translations?.[language]);
 
-  const [story, setStory] =
-    useState(initialStory);
-
-  const [loading, setLoading] =
-    useState(initialStory === null);
-
+  const story = initialStory;
   const numberFormat =
     new Intl.NumberFormat(language);
 
@@ -63,48 +53,6 @@ export default function StoryReader({
     lang: language,
     dir: direction,
   };
-
-  useEffect(() => {
-    if (initialStory !== null) return;
-
-    let active = true;
-
-    async function loadStory() {
-      try {
-        const response = await fetch(
-          storyPath(entry)
-        );
-
-        if (!response.ok) {
-          throw new Error(
-            "Unable to load story"
-          );
-        }
-
-        const text = await response.text();
-
-        if (active) {
-          setStory(
-            text.replace(/\r\n/g, "\n")
-          );
-        }
-      } catch {
-        if (active) {
-          setStory(null);
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadStory();
-
-    return () => {
-      active = false;
-    };
-  }, [entry, initialStory]);
 
   const credit = entry.credit;
 
@@ -274,14 +222,7 @@ export default function StoryReader({
         }
         dir="auto"
       >
-        {loading ? (
-          <p
-            className="notranslate"
-            {...interfaceProps}
-          >
-            {t("reader.loading")}
-          </p>
-        ) : displayStory === null ? (
+        {displayStory === null ? (
           <p
             className="notranslate"
             {...interfaceProps}

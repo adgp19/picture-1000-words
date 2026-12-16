@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
-import { ENTRIES } from "../lib/stories.js";
+import { fixtures as ENTRIES } from "../lib/fixtures.js";
 
 import { censor, hasLink } from "../lib/community-filter.mjs";
 
@@ -51,6 +51,8 @@ await context.route("**/*", async route => {
 async function visit(path) {
   const response = await page.goto(base + path);
   assert.ok(response?.ok(), path);
+  // Wait for React to move streamed segments out of temporary hidden containers.
+  await page.waitForFunction(() => !document.querySelector('div[hidden][id^="S:"]'));
 }
 try {
   for (const path of ["/", "/gallery", "/stories/the-lights", "/profile", "/admin", "/auth/callback"]) {
@@ -94,7 +96,7 @@ try {
   };
   page.on("request", recordTextRequest);
   await visit("/gallery");
-  await page.locator("#gsearch").waitFor();
+  await page.waitForFunction(() => document.querySelectorAll("#gsearch").length === 1 && document.querySelector("#gsearch").offsetWidth > 0);
   const cards = page.locator('#prints a.card');
   const counts = await cards.locator("small").allTextContents();
   assert.equal(counts.length, ENTRIES.length);
@@ -244,7 +246,7 @@ try {
   for (const width of [320,390,768,1440]) {
     await page.setViewportSize({ width, height: 900 });
     await visit("/gallery");
-    await page.locator("#gsearch").waitFor();
+    await page.waitForFunction(() => document.querySelectorAll("#gsearch").length === 1 && document.querySelector("#gsearch").offsetWidth > 0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Gallery overflow at " + width);
     const columns = width > 1000 ? 3 : width > 760 ? 2 : 1;
     const layout = await cards.evaluateAll(nodes => nodes.map(node => ({

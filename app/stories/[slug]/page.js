@@ -1,26 +1,12 @@
 import { published } from "@/lib/publications.server";
 import { Suspense } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
-import {
-  ENTRIES,
-  getStory,
-  getStoryNumber,
-} from "@/lib/stories";
-
-import { loadStoryText } from "@/lib/stories.server";
-
 import JsonLd from "@/components/JsonLd";
 import StoryReader from "@/components/StoryReader";
 
-export function generateStaticParams() {
-  return ENTRIES.map(entry => ({
-    slug: entry.file,
-  }));
-}
-
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const entry = getStory(slug) ?? await published(slug, "story");
+  const entry = await published(slug, "story");
 
   if (!entry) {
     return { title: "Story Not Found" };
@@ -53,16 +39,13 @@ export default function StoryPage({ params }) {
 
 async function StoryContent({ params }) {
   const { slug } = await params;
-  const entry = getStory(slug) ?? await published(slug, "story");
+  const entry = await published(slug, "story");
 
   if (!entry) {
     notFound();
   }
 
   if (entry.slug && slug !== entry.slug) permanentRedirect(`/stories/${entry.slug}`);
-
-  const index = getStoryNumber(entry) - 1;
-  const story = entry.body ?? await loadStoryText(entry);
 
   return (
     <>
@@ -78,9 +61,8 @@ async function StoryContent({ params }) {
     }} />
     <StoryReader
       key={entry.file}
-      index={index}
-      publication={entry.number ? entry : null}
-      initialStory={story}
+      publication={entry}
+      initialStory={entry.body}
     />
     </>
   );

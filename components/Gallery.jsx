@@ -17,9 +17,9 @@ import { useGalleryStats } from "@/contexts/useGalleryStats";
 import PrintLine from "./PrintLine";
 import StoryCard from "@/components/StoryCard";
 
-export default function Gallery({ counts }) {
+export default function Gallery({ initial }) {
 
-  const ENTRIES = useCatalog();
+  const ENTRIES = useCatalog(initial);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState("new");
@@ -250,7 +250,7 @@ export default function Gallery({ counts }) {
                 key={entry.file}
                 eager={index === 0}
                 entry={entry}
-                words={entry.words ?? counts[entry.file]}
+                words={entry.words}
                 stats={stats[entry.file]}
                 liked={likedStories.has(entry.file)}
                 statsLoading={statsLoading}
