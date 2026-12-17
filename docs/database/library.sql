@@ -102,6 +102,9 @@ begin
 
  else raise exception 'invalid_action'; end if;
  if doc.revision is distinct from (args->>'revision')::int then raise exception 'stale_revision'; end if;
+ if community_private.story_word_count(item->>'body') is distinct from 1000 then
+   raise exception 'word_count_required';
+ end if;
  if doc.content->>'photo' not like 'photos/%' then raise exception 'transfer_pending'; end if;
  if item=doc.content then raise exception 'unchanged'; end if;
  if item->>'photo' like 'photos/%' and not exists(select 1 from storage.objects where bucket_id='story-photos' and name=item->>'photo') then raise exception 'photo_missing'; end if;

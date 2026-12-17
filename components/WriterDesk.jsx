@@ -292,6 +292,9 @@ function PublishedEditor() {
   const [rows,list] = useState([]);
   const [doc,select] = useState(null);
   const [older,preview] = useState(null);
+  const words = wordCount(doc?.content.body);
+  const previousWords = wordCount(older?.item.body);
+  const remaining = Math.abs(1000 - words);
   const [busy,lock] = useState(false);
   const [message,notify] = useState("");
   const [dirty,change] = useState(false);
@@ -305,6 +308,7 @@ function PublishedEditor() {
     const {data,error} = await supabase.rpc("published_editor",{action,args});
     if (!error) return data;
     const errors={
+      word_count_required:"Publishing requires exactly 1,000 words in the English story.",
       stale_revision:"Another administrator changed the story. Reopen it before editing.",
       transfer_pending:"The photograph is still transferring. Try again in a minute.",
       unchanged:"This version is already live.",
@@ -341,6 +345,9 @@ function PublishedEditor() {
     select({...doc,content:{...doc.content,...values}});
   }
   function publish(version) {
+    if ((version == null ? words : previousWords) !== 1000) {
+      return notify("Publishing requires exactly 1,000 words in the English story.");
+    }
     if (!confirm(version ? "Restore this revision publicly? Unsaved edits will be discarded." : "Publish these changes now? The current version will be kept in history.")) return;
     run(async()=>{
       const {id,revision}=doc;
@@ -369,13 +376,18 @@ function PublishedEditor() {
         })}>Revision {v.revision} · {v.title} · Archived {new Date(v.date).toLocaleString()}</button>)}
         {older && <>
           <h3>Revision {older.version}</h3><Proof item={older.item}/>
-          <button disabled={busy} onClick={()=>publish(older.version)}>Restore revision {older.version}</button>
+          {previousWords !== 1000 && <p>This revision cannot be restored because the English story must contain exactly 1,000 words.</p>}
+          <button disabled={busy || previousWords !== 1000} onClick={()=>publish(older.version)}>Restore revision {older.version}</button>
           <button disabled={busy} onClick={()=>preview(null)}>Close preview</button>
         </>}
       </details>
       <StoryFields item={doc.content} {...{busy,run,edit}} />
       <details><summary>Preview changes</summary><Proof item={doc.content}/></details>
-      <button className="primary" disabled={busy||!dirty} onClick={()=>publish()}>Publish changes</button>
+      <p id="publish-length">
+        {words.toLocaleString("en-US")} / 1,000 words
+        {remaining > 0 && ` · ${words < 1000 ? "Add" : "Remove"} ${remaining.toLocaleString("en-US")} ${remaining === 1 ? "word" : "words"} before publishing.`}
+      </p>
+      <button className="primary" aria-describedby="publish-length" disabled={busy || !dirty || words !== 1000} onClick={()=>publish()}>Publish changes</button>
     </>}
     <p role="status" className="desk-status">{busy?"Working…":message}</p>
   </details>;
