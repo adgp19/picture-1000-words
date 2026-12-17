@@ -34,6 +34,7 @@ async function call(client, action, args = {}) {
   if (error.code === "42501") throw Error("Access has changed. Refresh this page.");
   if (error.message === "writer_revoked") throw Error("This writer no longer has access. Return the story instead.");
   if (error.message === "stale_revision") throw Error("This story has changed. Reopen it before continuing.");
+  if (error.message === "word_count_required") throw Error("The English story must be exactly 1,000 words before submission.");
   if (error.message === "missing_fields") throw Error("Add a title, byline, story, photograph, alt text and photo credits before submitting.");
   if (error.message === "missing_translation") throw Error("Complete all four translation fields or leave them empty.");
   throw Error("Could not complete this action. Check your fields and access, then try again.");
@@ -124,6 +125,10 @@ function Manuscripts() {
   const [preview, show] = useState(false);
   const [dirty, change] = useState(false);
   const item = doc?.content;
+  const words = wordCount(item?.body);
+  const difference = 1000 - words;
+  const guidance = difference === 0 ? "Your story meets the 1,000-word requirement." :
+    `${difference > 0 ? "Add" : "Remove"} ${Math.abs(difference).toLocaleString("en-US")} ${Math.abs(difference) === 1 ? "word" : "words"} to reach 1,000 before submitting. You can save a draft at any length.`;
   const locked = ["pending","published"].includes(doc?.state);
   useEffect(() => {
     if (!dirty) return;
@@ -138,6 +143,7 @@ function Manuscripts() {
   }
   
   function save(submit) {
+    if (submit && difference !== 0) return notify(guidance);
     if (!item.title.trim()) return notify("Give your draft a title first.");
     if (item.url && !/^https:\/\/\S+$/.test(item.url)) return notify("Use an HTTPS photo credit URL.");
     if (item.year && !/^\d{4}$/.test(item.year)) return notify("Enter a four-digit year.");
@@ -169,17 +175,18 @@ function Manuscripts() {
           select(null);change(false);show(false);notify("");refresh();
         }}>← My stories</button>
         {!locked && <button disabled={busy} onClick={()=>show(!preview)}>{preview?"Edit":"Preview"}</button>}
-        <span>{wordCount(item.body).toLocaleString()} / 1,000 words</span>
+        <span>{words.toLocaleString("en-US")} / 1,000 words</span>
       </div>
       {doc.feedback && <p className="feedback">Editor’s note · {doc.feedback}</p>}
       {locked && <h2>{labels[doc.state]}</h2>}
       {doc.slug && <Link href={"/stories/"+(catalog.find(entry=>entry.file===doc.slug)?.slug ?? doc.slug)}>Read published story →</Link>}
       {locked || preview ? <Proof item={item} /> : <StoryFields {...{item,edit,busy,run}} />}
       {!locked && <>
+        <p id="submission-length">{guidance}</p>
         <p>Only submit writing and photographs you have permission to publish. Submissions are locked during review.</p>
         <div className="desk-tools">
           <button disabled={busy} onClick={()=>save(false)}>Save draft</button>
-          <button className="primary" disabled={busy} onClick={()=>save(true)}>Submit for review</button>
+          <button className="primary" aria-describedby="submission-length" disabled={busy || difference !== 0} onClick={()=>save(true)}>Submit for review</button>
         </div>
       </>}
       {status}

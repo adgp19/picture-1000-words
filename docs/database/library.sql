@@ -9,7 +9,7 @@ AS $function$
   select coalesce(jsonb_agg(
     case when part='photo' then content->'photo'
     else jsonb_build_object('file',slug,'number',number,'date',updated_at,
-      'words',array_length(regexp_split_to_array(btrim(content->>'body'),'[[:space:]]+'),1),
+      'words',community_private.story_word_count(content->>'body'),
       'fields',case when part='story' then content-'photo' else content-array['photo','body','translatedBody'] end)
     end order by number),'[]')
   from community_private.manuscripts where number>11 and state='published' and
@@ -25,7 +25,7 @@ AS $function$
   select coalesce(jsonb_agg(
     case when part='photo' then content->'photo'
     else jsonb_build_object('file',slug,'number',number,'date',updated_at,'originalTitle',coalesce(initial_title,content->>'title'),'revision',revision,
-      'words',array_length(regexp_split_to_array(btrim(content->>'body'),'[[:space:]]+'),1),
+      'words',community_private.story_word_count(content->>'body'),
       'fields',case when part='story' then content-'photo' else content-array['photo','body','translatedBody'] end)
     end order by number),'[]')
   from community_private.manuscripts where state='published' and

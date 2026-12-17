@@ -40,6 +40,13 @@ create function public.can_write() returns boolean language sql stable security 
   select public.is_admin() or exists(select 1 from community_private.writers where account=auth.uid())
 $$;
 
+-- Match JavaScript /\S+/gu, including nonbreaking spaces and pasted Unicode whitespace.
+create or replace function community_private.story_word_count(body text)
+returns integer language sql immutable strict set search_path='' as $
+  select regexp_count(body, U&'[^\0009-\000D\0020\00A0\1680\2000-\200A\2028\2029\202F\205F\3000\FEFF]+')
+$;
+revoke all on function community_private.story_word_count(text) from public, anon, authenticated;
+
 create function public.writer_workspace(action text, args jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
@@ -111,6 +118,9 @@ begin
       or (item->>'width')::int not between 1 and 2400 or (item->>'height')::int not between 1 and 2400)
       then raise exception 'invalid_photo'; end if;
     if args->>'submit'='true' then
+      if community_private.story_word_count(item->>'body') is distinct from 1000 then
+        raise exception 'word_count_required';
+      end if;
       foreach field in array array['body','author','alt','photo','by','source'] loop
         if item->>field !~ '[^[:space:]]' then raise exception 'missing_fields'; end if;
       end loop;
@@ -146,7 +156,7 @@ returns jsonb language sql stable security definer set search_path='' as $$
   select coalesce(jsonb_agg(
     case when part='photo' then content->'photo'
     else jsonb_build_object('file',slug,'number',number,'date',updated_at,
-      'words',array_length(regexp_split_to_array(btrim(content->>'body'),'[[:space:]]+'),1),
+      'words',community_private.story_word_count(content->>'body'),
       'fields',case when part='story' then content-'photo' else content-array['photo','body','translatedBody'] end)
     end order by number),'[]')
   from community_private.manuscripts where state='published' and
