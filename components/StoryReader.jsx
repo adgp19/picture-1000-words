@@ -150,7 +150,7 @@ export default function StoryReader({
           {story !== null &&
             t("reader.words", {
               count: numberFormat.format(
-                wordCount(story)
+                entry.words ?? wordCount(story)
               ),
               target: numberFormat.format(1000),
             })}
